@@ -22,9 +22,9 @@ internal class OperandList<T> where T: OperandBase
 
     private void AddElement(string token)
     {
-        if (OperandHelpers.AllocateOpFromToken(token) is not T x)
+        if (OperandHelpers.AllocateOpFromToken(token) is not T operand)
             Errors.Error.SyntaxError(Errors.StdErrors.IncompatibleOperands);
         else
-            _list.Add(x);
+            _list.Add(operand);
     }
 }

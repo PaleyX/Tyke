@@ -19,6 +19,7 @@ internal class AlphaAssignOperator : AlphaAssignBase
         }
     }
 
+    //TODO: implement concatenate
     internal OperatorTypesA Operator
     {
         get;

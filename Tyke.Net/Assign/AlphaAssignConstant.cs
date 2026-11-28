@@ -7,4 +7,5 @@ internal class AlphaAssignConstant : AlphaAssignBase
         Constant = Tools.StringTools.GetQuotedString(element);
     }
 
-    internal string Constant { get; private set; }    }
+    internal string Constant { get; private set; }
+}

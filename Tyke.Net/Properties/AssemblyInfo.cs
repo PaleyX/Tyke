@@ -14,3 +14,4 @@ using System.Runtime.InteropServices;
 
 [assembly: InternalsVisibleTo("UnitTests")]
 [assembly: InternalsVisibleTo("PerformanceTests")]
+[assembly: InternalsVisibleTo("Repl")]

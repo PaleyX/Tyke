@@ -54,13 +54,13 @@ internal class CommandBinaryAssign : CommandBase
 
             if (item is BinaryAssignDatafield datafield)
             {
-                stack.Push(datafield.GetDWord());
+                stack.Push(datafield.Value);
                 continue;
             }
 
             if (item is BinaryAssignConstant constant)
             {
-                stack.Push(constant.GetDWord());
+                stack.Push(constant.Constant);
                 continue;
             }
 

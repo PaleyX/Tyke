@@ -54,7 +54,7 @@ internal class CommandAlphaAssign : CommandBase
                 continue;
             }
 
-            // must be a alpha datafield
+            // must be an alpha datafield
             var datafield = Symbols.SymbolTable.GetSymbol<Data.DatafieldAlpha>(element);
             if (datafield != null)
             {
@@ -66,10 +66,7 @@ internal class CommandAlphaAssign : CommandBase
         ValidateOrder();
     }
 
-    private bool IsOperator(string element)
-    {
-        return element == "+";
-    }
+    private static bool IsOperator(string element) => element == "+";
 
     private void ValidateOrder()
     {
