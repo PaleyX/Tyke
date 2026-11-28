@@ -37,9 +37,37 @@ internal class DataBuffer
         Array.Fill(_buffer, value);
     }
     
-    internal void Insert(byte[] bytes, int offset, int length)
+    internal void Insert(
+        DataBuffer source,
+        int sourceOffset,
+        int sourceLength,
+        int destinationOffset,
+        int destinationLength)
     {
-        throw new NotImplementedException();
+        Debug.Assert(sourceOffset >= 0);
+        Debug.Assert(destinationOffset >= 0);
+        Debug.Assert(sourceLength >= 0);
+        Debug.Assert(destinationLength >= 0);
+        Debug.Assert(sourceOffset + sourceLength <= source._buffer.Length);
+        Debug.Assert(destinationOffset + destinationLength <= _buffer.Length);
+
+        var copyLength = Math.Min(sourceLength, destinationLength);
+
+        Buffer.BlockCopy(
+            source._buffer,
+            sourceOffset,
+            _buffer,
+            destinationOffset,
+            copyLength);
+
+        if (destinationLength > copyLength)
+        {
+            Array.Fill(
+                _buffer,
+                (byte)' ',
+                destinationOffset + copyLength,
+                destinationLength - copyLength);
+        }
     }
 
     //internal void Insert(string text, int offset, int length)
@@ -130,6 +158,12 @@ internal class DataBuffer
     internal string GetString(int offset, int length)
     {
         return Encoding.ASCII.GetString(_buffer, offset, length).TrimEnd();
+    }
+
+    // only used in tests - doesn't trim the end of the string
+    internal string GetStringExact(int offset, int length)
+    {
+        return Encoding.ASCII.GetString(_buffer, offset, length);
     }
 
     internal void Write(Stream stream)

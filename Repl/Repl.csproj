@@ -8,13 +8,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Programs\Alphas.txt" />
     <None Remove="Programs\Comparisons.txt" />
     <None Remove="Programs\Numbers.txt" />
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Programs\Alphas.txt" />
     <EmbeddedResource Include="Programs\Comparisons.txt" />
     <EmbeddedResource Include="Programs\Numbers.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tyke.Net\Tyke.Net.csproj" />
   </ItemGroup>
 
 </Project>

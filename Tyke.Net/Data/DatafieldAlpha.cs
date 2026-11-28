@@ -36,8 +36,12 @@ internal class DatafieldAlpha : DatafieldBase
 
     internal void Set(DatafieldAlpha datafield)
     {
-        //TODO: Do a buffer to buffer copy rather than convert to string first
-        Set(datafield.ToString());
+        Area.Insert(
+            datafield.Area,
+            datafield.Offset,
+            datafield.Length,
+            Offset,
+            Length);
     }
 
     internal override bool CanCast(DatafieldBase datafield)

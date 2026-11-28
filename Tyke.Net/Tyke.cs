@@ -6,11 +6,12 @@ namespace Tyke.Net;
 internal static class Tyke
 {
     internal static Context Context = new();
-
     private static Process.Process _process;
 
     internal static int Run(string pathname)
     {
+        _process = null;
+
         var result = 0;
 
         // open control file
@@ -68,7 +69,7 @@ internal static class Tyke
         }
 
         if (Errors.Error.HasErrors)
-            Console.WriteLine("{0} Errors found", Errors.Error.ErrorCount);
+            Console.WriteLine($"{Errors.Error.ErrorCount} Errors found");
         else
         {
             Console.WriteLine("No errors found during compile");
@@ -88,7 +89,7 @@ internal static class Tyke
         var section = Tools.AttributeTools.GetSection(line);
         if (section is null)
         {
-            Errors.Error.ReportError("Unknown section header: " + line);
+            Errors.Error.ReportError($"Unknown section header: {line}");
         }
 
         if (section != null)
@@ -128,7 +129,9 @@ internal static class Tyke
         {
             // pre process
             foreach (var section in Symbols.SymbolTable.GetSections())
+            {
                 section.PreProcess();
+            }
 
             // run
             _process.Run();

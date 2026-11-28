@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using System.Reflection;
+﻿using System.Reflection;
 using System.Text;
 
 namespace Repl;
@@ -27,26 +26,5 @@ internal static class Tools
         File.WriteAllText(pathname, content);
 
         return pathname;
-    }
-
-    internal static ProcessStartInfo GetTykeConsole(string programPath)
-    {
-        var exe = Path.Combine(
-            AppContext.BaseDirectory,
-            "Tyke.Net.exe");
-
-        exe = exe.Replace("Repl", "Tyke.Net");
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = exe,
-            Arguments = programPath,
-            RedirectStandardOutput = false,
-            RedirectStandardError = false,
-            UseShellExecute = false,
-            CreateNoWindow = false
-        };
-
-        return startInfo;
     }
 }

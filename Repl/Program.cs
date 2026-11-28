@@ -1,6 +1,4 @@
-﻿
-using System.Diagnostics;
-using Repl;
+﻿using Repl;
 
 while (true)
 {
@@ -18,11 +16,9 @@ while (true)
 
         try
         {
+            Tyke.Net.Tyke.Context = new();
 
-            var startInfo = Tools.GetTykeConsole(path);
-            using var process = Process.Start(startInfo);
-            await process.WaitForExitAsync();
-
+            Tyke.Net.Tyke.Run(path);
         }
         catch (Exception e)
         {
