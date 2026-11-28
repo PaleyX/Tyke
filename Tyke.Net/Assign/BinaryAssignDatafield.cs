@@ -9,8 +9,5 @@ internal class BinaryAssignDatafield : BinaryAssignBase
         _datafield = datafield;
     }
 
-    internal uint GetDWord()
-    {
-        return _datafield.GetDWord();
-    }
+    internal uint Value => _datafield.GetDWord();
 }

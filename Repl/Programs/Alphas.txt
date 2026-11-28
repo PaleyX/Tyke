@@ -16,4 +16,5 @@ process
 		inc w-i
 		until w-i = 10000000
 	endloop
+	w-a1 = w-a1+w-a2
 end

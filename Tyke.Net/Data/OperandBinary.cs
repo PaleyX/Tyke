@@ -89,11 +89,5 @@ internal class OperandBinary : OperandBase
             Errors.Error.SyntaxError("Expected binary datafield or literal");
     }
 
-    internal uint GetDWord()
-    {
-        if (_datafield == null)
-            return _const;
-        else
-            return _datafield.GetDWord();
-    }
+    internal uint GetDWord() => _datafield?.GetDWord() ?? _const;
 }

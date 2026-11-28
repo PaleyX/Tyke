@@ -5,7 +5,7 @@ while (true)
     Console.Write("> ");
     var command = Console.ReadLine()?.Trim() ?? "";
 
-    // doing this so i can test operand/datfield comparisons 
+    // doing this so I can test operand/datfield comparisons 
     // copilot thinks they are the wrong way round
 
     if (command.StartsWith("&"))

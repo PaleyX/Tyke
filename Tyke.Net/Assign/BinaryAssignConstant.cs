@@ -2,15 +2,10 @@
 
 internal class BinaryAssignConstant : BinaryAssignBase
 {
-    private readonly uint _constant;
-
     internal BinaryAssignConstant(string element)
     {
-        _constant = Tools.StringTools.Convert<uint>(element);
+        Constant = Tools.StringTools.Convert<uint>(element);
     }
 
-    internal uint GetDWord()
-    {
-        return _constant;
-    }
+    internal uint Constant { get; }
 }

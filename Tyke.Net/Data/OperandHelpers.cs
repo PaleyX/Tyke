@@ -48,12 +48,11 @@ internal static class OperandHelpers
         if (operand == null || datafield == null)
             throw new ApplicationException("OperandHelpers::Compatible (A)");
 
-        if (operand is OperandAlpha)
-            return datafield is DatafieldAlpha;
-
-        if (operand is OperandBinary)
-            return datafield is DatafieldBinary;
-
-        throw new ApplicationException("OperandHelpers::Compatible (A)");
+        return operand switch
+        {
+            OperandAlpha => datafield is DatafieldAlpha,
+            OperandBinary => datafield is DatafieldBinary,
+            _ => throw new ApplicationException("OperandHelpers::Compatible (A)")
+        };
     }
 }
