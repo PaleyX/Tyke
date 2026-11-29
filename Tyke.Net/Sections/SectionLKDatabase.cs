@@ -45,7 +45,6 @@ internal class SectionLkDatabase : SectionBase
     private const int StartAttrId = 2;
 
     internal SectionLkDatabase()
-        : base(SectionTypes.LkDatabase)
     {
         LinesParser = new SectionLines
         (

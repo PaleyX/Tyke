@@ -19,7 +19,6 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut
     private uint _added;
 
     internal SectionLkFilter()
-        : base(SectionTypes.LkFilter)
     {
         LinesParser = new SectionLines
         (

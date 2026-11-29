@@ -10,7 +10,6 @@ internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock
     private readonly Dictionary<string, string> _values = new();
 
     internal SectionLkValuesList()
-        : base(SectionTypes.LkValuesList)
     {
         LinesParser = new SectionLines
         (

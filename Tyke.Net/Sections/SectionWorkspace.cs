@@ -7,7 +7,6 @@ namespace Tyke.Net.Sections;
 internal class SectionWorkspace : SectionBufferBase
 {
     internal SectionWorkspace()
-        : base(SectionTypes.Workspace)
     {
         LinesParser = new SectionLines
         (

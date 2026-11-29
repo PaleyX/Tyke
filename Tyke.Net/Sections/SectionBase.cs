@@ -7,13 +7,6 @@ internal abstract class SectionBase : SymbolBase
 {
     protected SectionLines LinesParser;
         
-    internal SectionBase(SectionTypes sectionType)
-    {
-        SectionType = sectionType;
-    }
-
-    internal SectionTypes SectionType { get; }
-
     internal abstract void ReportStatistics();
 
     internal void Compile()

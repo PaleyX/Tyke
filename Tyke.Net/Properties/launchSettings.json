@@ -2,7 +2,7 @@
   "profiles": {
     "Tyke.Net": {
       "commandName": "Project",
-      "commandLineArgs": "c:\\databases\\test\\tyke.cf"
+      "commandLineArgs": "c:\\databases\\test\\tyke10k.cf"
     }
   }
 }

@@ -18,7 +18,6 @@ internal class SectionLkAttribute: SectionBase, IActionPut
     private int _nonEmpty;
 
     internal SectionLkAttribute() 
-        : base(SectionTypes.LkAttribute)
     {
         LinesParser = new SectionLines
         (

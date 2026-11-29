@@ -37,7 +37,6 @@ internal class SectionFile : SectionBufferBase, IActionOpen, IActionRead, IActio
     private Data.OperandAlpha _pathname;
 
     internal SectionFile()
-        : base(SectionTypes.File)
     {
         LinesParser = new SectionLines
         (

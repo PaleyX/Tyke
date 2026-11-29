@@ -20,7 +20,6 @@ internal class SectionTokenizer : SectionBase, IActionPut, IActionGet
     private int _get;
 
     internal SectionTokenizer()
-        : base(SectionTypes.Tokenizer)
     {
         LinesParser = new SectionLines
         (

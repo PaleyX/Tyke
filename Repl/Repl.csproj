@@ -11,12 +11,16 @@
     <None Remove="Programs\Alphas.txt" />
     <None Remove="Programs\Comparisons.txt" />
     <None Remove="Programs\Numbers.txt" />
+    <None Remove="Programs\Tyke100m.txt" />
+    <None Remove="Programs\Tyke10k.txt" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Programs\Alphas.txt" />
     <EmbeddedResource Include="Programs\Comparisons.txt" />
     <EmbeddedResource Include="Programs\Numbers.txt" />
+    <EmbeddedResource Include="Programs\Tyke100m.txt" />
+    <EmbeddedResource Include="Programs\Tyke10k.txt" />
   </ItemGroup>
 
   <ItemGroup>

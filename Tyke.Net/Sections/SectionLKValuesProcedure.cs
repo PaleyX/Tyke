@@ -13,7 +13,6 @@ internal class SectionLkValuesProcedure : SectionLkValuesBase, Symbols.ILinkable
     private Data.DatafieldAlpha _description;
 
     internal SectionLkValuesProcedure()
-        : base(SectionTypes.LkValuesProcedure)
     {
         LinesParser = new SectionLines
         (

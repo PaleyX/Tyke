@@ -36,39 +36,51 @@ internal class DataBuffer
     {
         Array.Fill(_buffer, value);
     }
-    
-    internal void Insert(
-        DataBuffer source,
-        int sourceOffset,
-        int sourceLength,
-        int destinationOffset,
-        int destinationLength)
+
+    internal void Insert(ReadOnlySpan<byte> source, Span<byte> destination)
     {
-        Debug.Assert(sourceOffset >= 0);
-        Debug.Assert(destinationOffset >= 0);
-        Debug.Assert(sourceLength >= 0);
-        Debug.Assert(destinationLength >= 0);
-        Debug.Assert(sourceOffset + sourceLength <= source._buffer.Length);
-        Debug.Assert(destinationOffset + destinationLength <= _buffer.Length);
+        var copyLength = Math.Min(source.Length, destination.Length);
 
-        var copyLength = Math.Min(sourceLength, destinationLength);
+        source[..copyLength].CopyTo(destination);
 
-        Buffer.BlockCopy(
-            source._buffer,
-            sourceOffset,
-            _buffer,
-            destinationOffset,
-            copyLength);
-
-        if (destinationLength > copyLength)
+        if (destination.Length > copyLength)
         {
-            Array.Fill(
-                _buffer,
-                (byte)' ',
-                destinationOffset + copyLength,
-                destinationLength - copyLength);
+            destination[copyLength..].Fill((byte)' ');
         }
     }
+
+    //internal void Insert(
+    //    DataBuffer source,
+    //    int sourceOffset,
+    //    int sourceLength,
+    //    int destinationOffset,
+    //    int destinationLength)
+    //{
+    //    Debug.Assert(sourceOffset >= 0);
+    //    Debug.Assert(destinationOffset >= 0);
+    //    Debug.Assert(sourceLength >= 0);
+    //    Debug.Assert(destinationLength >= 0);
+    //    Debug.Assert(sourceOffset + sourceLength <= source._buffer.Length);
+    //    Debug.Assert(destinationOffset + destinationLength <= _buffer.Length);
+
+    //    var copyLength = Math.Min(sourceLength, destinationLength);
+
+    //    Buffer.BlockCopy(
+    //        source._buffer,
+    //        sourceOffset,
+    //        _buffer,
+    //        destinationOffset,
+    //        copyLength);
+
+    //    if (destinationLength > copyLength)
+    //    {
+    //        Array.Fill(
+    //            _buffer,
+    //            (byte)' ',
+    //            destinationOffset + copyLength,
+    //            destinationLength - copyLength);
+    //    }
+    //}
 
     //internal void Insert(string text, int offset, int length)
     //{
@@ -196,6 +208,12 @@ internal class DataBuffer
     {
         Buffer.BlockCopy(_buffer, sourceOffset, objectBuffer, objectOffset, sourceLength);
     }
+
+    public Span<byte> AsSpan(int offset, int length)
+        => _buffer.AsSpan(offset, length);
+
+    public ReadOnlySpan<byte> AsReadOnlySpan(int offset, int length)
+        => _buffer.AsSpan(offset, length);
 
     internal int CompareWithBuffer(byte[] sourceBuffer, int sourceOffset, int offset, int length)
     {

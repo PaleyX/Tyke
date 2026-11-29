@@ -14,7 +14,6 @@ internal class SectionSqlDatabase : SectionBase
     private int _refCount;
 
     internal SectionSqlDatabase()
-        : base(SectionTypes.SqlDatabase)
     {
         LinesParser = new SectionLines
         (

@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Diagnostics;
 
 namespace Tyke.Net.Data;
 
@@ -36,13 +37,20 @@ internal class DatafieldAlpha : DatafieldBase
 
     internal void Set(DatafieldAlpha datafield)
     {
-        Area.Insert(
-            datafield.Area,
-            datafield.Offset,
-            datafield.Length,
-            Offset,
-            Length);
+        Area.Insert(datafield.AsReadOnlySpan(), AsSpan());
+        //Area.Insert(
+        //    datafield.Area,
+        //    datafield.Offset,
+        //    datafield.Length,
+        //    Offset,
+        //    Length);
     }
+
+    internal Span<byte> AsSpan()
+        => Area.AsSpan(Offset, Length);
+
+    internal ReadOnlySpan<byte> AsReadOnlySpan()
+        => Area.AsSpan(Offset, Length);
 
     internal override bool CanCast(DatafieldBase datafield)
     {

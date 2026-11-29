@@ -43,11 +43,10 @@ internal class DatabaseColumn
 
         switch (type)
         {
-            case "int":
+            case "int": case"tinyint":
                 _type = ColumnTypes.Int;
                 break;
-            case "nvarchar":
-            case "nchar":
+            case "nvarchar": case "nchar":
                 _type = ColumnTypes.String;
                 break;
             default:
