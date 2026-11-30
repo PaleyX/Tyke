@@ -5,7 +5,7 @@ namespace Tyke.Net.Sections;
 
 [UsedImplicitly]
 [Section("listknife attribute")]
-internal class SectionLkAttribute: SectionBase, IActionPut
+internal class SectionLkAttribute: SectionBase, IActionPut, IPostCompile
 {
     private string _description;
     private DatafieldBase _field;
@@ -55,7 +55,7 @@ internal class SectionLkAttribute: SectionBase, IActionPut
         return value;
     }
 
-    internal override void PostCompile()
+    public void PostCompile()
     {
         if (_database == null)
             return;

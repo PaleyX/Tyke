@@ -5,7 +5,7 @@ namespace Tyke.Net.Sections;
 
 [UsedImplicitly]
 [Section("listknife values list")]
-internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock
+internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock, IPostCompile
 {
     private readonly Dictionary<string, string> _values = new();
 
@@ -18,7 +18,7 @@ internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock
         );
     }
 
-    internal override void PostCompile()
+    public void PostCompile()
     {
         if (_values == null || _values.Count == 0)
             Errors.Error.ReportError("No values declared");

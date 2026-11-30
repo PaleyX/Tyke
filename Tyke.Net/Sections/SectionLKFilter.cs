@@ -7,7 +7,7 @@ namespace Tyke.Net.Sections;
 
 [UsedImplicitly]
 [Section("listknife filter")]
-internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut
+internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCompile
 {
     private string _description;
     private SectionLkDatabase _database;
@@ -74,7 +74,7 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut
         stats.Report();
     }
 
-    internal override void PostCompile()
+    public void PostCompile()
     {
         if (_fields.Count == 0)
         {

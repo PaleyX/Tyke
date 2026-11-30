@@ -4,14 +4,13 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace Tyke.Net.Sections;
 
 [UsedImplicitly]
 [Section("listknife database")]
-internal class SectionLkDatabase : SectionBase
+internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
 {
     private string _directory;
     private string _prefix;
@@ -227,7 +226,7 @@ internal class SectionLkDatabase : SectionBase
     }
     #endregion parsing
 
-    internal override void PreProcess()
+    public void PreProcess()
     {
         // create directory
         if (Directory.Exists(_directory))
@@ -284,7 +283,7 @@ internal class SectionLkDatabase : SectionBase
         }
     }
 
-    internal override void PostProcess()
+    public void PostProcess()
     {
         try
         {
