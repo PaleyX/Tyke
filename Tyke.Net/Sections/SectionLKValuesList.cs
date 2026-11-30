@@ -31,14 +31,6 @@ internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock
         return _values.GetValueOrDefault(value, value);
     }
 
-    #region Parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-    #endregion Parsing
-
-
     #region ISectionBlock
     public void ProcessBlockLine(string line)
     {

@@ -31,7 +31,18 @@ internal class Statistics
 
         foreach (var value in _values)
         {
-            Console.WriteLine($"{value.description.PadRight(length)} {value.value}");
+            Console.WriteLine($"{value.description.PadRight(length)} {Format(value.value)}");
         }
+    }
+
+    private static string Format(object value)
+    {
+        return value switch
+        {
+            null => string.Empty,
+            int i => $"{i:N0}",
+            long l => $"{l:N0}",
+            _ => value.ToString()
+        };
     }
 }

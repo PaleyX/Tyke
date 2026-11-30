@@ -85,11 +85,6 @@ internal class SectionLkAttribute: SectionBase, IActionPut
     }
 
     #region Parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseValues(string value)
     {
         _values = Symbols.SymbolTable.GetSymbol<SectionLkValuesBase>(value);

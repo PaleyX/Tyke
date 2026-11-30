@@ -74,16 +74,9 @@ internal class SectionTokenizer : SectionBase, IActionPut, IActionGet
     }
 
     #region Parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseDataField(string value)
     {
         _datafield = Symbols.SymbolTable.GetSymbol<Data.DatafieldAlpha>(value);
-        if (_datafield == null)
-            return;
     }
 
     private void ParseTokenField(string value)

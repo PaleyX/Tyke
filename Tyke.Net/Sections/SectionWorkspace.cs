@@ -20,9 +20,4 @@ internal class SectionWorkspace : SectionBufferBase
     {
         // Nowt
     }
-
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
 }

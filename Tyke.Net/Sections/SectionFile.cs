@@ -68,12 +68,7 @@ internal class SectionFile : SectionBufferBase, IActionOpen, IActionRead, IActio
     }
 
     #region Parsing
-    protected void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
-    protected void ParseAccess(string value)
+    private void ParseAccess(string value)
     {
         switch(value)
         {
@@ -89,13 +84,13 @@ internal class SectionFile : SectionBufferBase, IActionOpen, IActionRead, IActio
         }
     }
 
-    protected void ParsePathname(string value)
+    private void ParsePathname(string value)
     {
         _pathname = new Data.OperandAlpha();
         _pathname.SetFromToken(value);
     }
 
-    protected void ParseType(string value)
+    private void ParseType(string value)
     {
         switch (value)
         {

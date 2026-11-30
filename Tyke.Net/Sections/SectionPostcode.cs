@@ -31,12 +31,6 @@ internal class SectionPostcode : SectionBase, IActionDo
         Tools.Postcodes.ToSortablePostcode(_postcode.AsReadOnlySpan(), _output.AsSpan());
     }
 
-    //TODO: add this function to base class
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParsePostcodeField(string value)
     {
         _postcode = Symbols.SymbolTable.GetSymbol<DatafieldAlpha>(value);

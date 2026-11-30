@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace Tyke.Net.Sections;
@@ -177,11 +178,6 @@ internal class SectionLkDatabase : SectionBase
     }
 
     #region parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseDirectory(string value)
     {
         _directory = Tools.StringTools.GetQuotedString(value);
@@ -292,7 +288,12 @@ internal class SectionLkDatabase : SectionBase
     {
         try
         {
+            Console.WriteLine($"Consolidating: {Name}");
+            var sw = Stopwatch.StartNew();
             Consolidate();
+            var ts = sw.Elapsed;
+            Console.WriteLine($"Completed in {ts.Hours:00}:{ts.Minutes:00}:{ts.Seconds:00}.{ts.Milliseconds / 10:00}");
+
         }
         catch (Exception e)
         {

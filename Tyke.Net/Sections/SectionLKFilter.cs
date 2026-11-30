@@ -100,11 +100,6 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut
     }
 
     #region Parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseDescription(string value)
     {
         _description = Tools.StringTools.GetQuotedString(value);

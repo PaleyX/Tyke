@@ -114,11 +114,6 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     }
         
     #region Parsing
-    protected void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseDatabase(string value)
     {
         _database = Symbols.SymbolTable.GetSymbol<SectionSqlDatabase>(value);

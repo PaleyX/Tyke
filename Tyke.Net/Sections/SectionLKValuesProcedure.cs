@@ -39,11 +39,6 @@ internal class SectionLkValuesProcedure : SectionLkValuesBase, Symbols.ILinkable
     }
 
     #region Parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseProcedure(string value)
     {
         _procedureName = value;

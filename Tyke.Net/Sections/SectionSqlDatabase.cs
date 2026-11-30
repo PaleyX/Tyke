@@ -65,11 +65,6 @@ internal class SectionSqlDatabase : SectionBase
     }
 
     #region Parsing
-    protected void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseConnectionString(string value)
     {
         _connectionString = Tools.StringTools.GetQuotedString(value);
