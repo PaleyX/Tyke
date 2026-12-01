@@ -18,7 +18,7 @@ internal static class Linker
 
         int errors = 0;
 
-        // get all linkable commands accross all procedures
+        // get all linkable commands across all procedures
         var linkables = new List<ILinkable>();
 
         // from main process
