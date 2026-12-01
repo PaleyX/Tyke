@@ -5,7 +5,7 @@ namespace Tyke.Net.Sections;
 
 [UsedImplicitly]
 [Section("listknife attribute")]
-internal class SectionLkAttribute: SectionBase, IActionPut
+internal class SectionLkAttribute: SectionBase, IActionPut, IPostCompile
 {
     private string _description;
     private DatafieldBase _field;
@@ -18,7 +18,6 @@ internal class SectionLkAttribute: SectionBase, IActionPut
     private int _nonEmpty;
 
     internal SectionLkAttribute() 
-        : base(SectionTypes.LkAttribute)
     {
         LinesParser = new SectionLines
         (
@@ -56,7 +55,7 @@ internal class SectionLkAttribute: SectionBase, IActionPut
         return value;
     }
 
-    internal override void PostCompile()
+    public void PostCompile()
     {
         if (_database == null)
             return;
@@ -86,11 +85,6 @@ internal class SectionLkAttribute: SectionBase, IActionPut
     }
 
     #region Parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseValues(string value)
     {
         _values = Symbols.SymbolTable.GetSymbol<SectionLkValuesBase>(value);

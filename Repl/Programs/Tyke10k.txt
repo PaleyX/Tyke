@@ -1,0 +1,86 @@
+sqldatabase
+   name = sql
+   connection string = "Server=localhost\SQLEXPRESS;Database=1000 Sales;Integrated Security=True;TrustServerCertificate=True;"
+end
+
+workspace
+   name = columns
+   length = 1024
+end
+datafields
+   d-urn       = 1 / 4 / b
+   d-order-id  = * / 4 / b
+   d-region    = * / 30
+   d-item-type = * / 30
+   d-country   = * / 30
+end
+
+sqlreader
+   name = reader
+   database = sql
+   query = "SELECT * FROM [1000 Sales].[dbo].[10000 Sales Records] ORDER BY Urn"
+   begin
+      d-urn       = "Urn"
+      d-order-id  = "Order_ID"
+      d-region    = "Region"
+      d-item-type = "Item_Type"
+      d-country   = "Country"
+   end
+end
+
+workspace
+   name = work
+   length = 1024
+end
+datafields
+   w-i = 1 / 4 / b / / 0
+end
+
+listknife database
+   name                  = lkdatabase
+   directory             = "C:\Databases\Test\lk"
+   file name prefix      = "test"
+   reference field       = d-urn
+   bitmap length         = 10000
+   file split            = 20000
+   bitmap version        = "1"
+   database version      = "1"
+   listknife description = "A Test Database"
+end
+
+listknife attribute
+   name = lk-region
+   description = "Region"
+   value field = d-region
+   database = lkdatabase
+end
+
+listknife attribute
+   name = lk-country
+   description = "Country"
+   value field = d-country
+   database = lkdatabase
+end
+
+listknife attribute
+   name = lk-item-type
+   description = "Item Type"
+   value field = d-item-type
+   database = lkdatabase
+end
+
+process
+   open reader
+   loop
+      read reader
+      until eof
+
+      put lk-region
+      put lk-item-type
+      put lk-country
+
+      inc w-i
+   endloop
+   close reader
+   display w-i
+end

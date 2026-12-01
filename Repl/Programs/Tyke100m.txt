@@ -1,0 +1,120 @@
+sqldatabase
+   name = sql
+   connection string = "Server=localhost\SQLEXPRESS;Database=1000 Sales;Integrated Security=True;TrustServerCertificate=True;"
+end
+
+workspace
+   name = columns
+   length = 1024
+end
+datafields
+   d-customer-id = 1 / 4 / b
+   d-household-id = * / 4 / b
+   d-age = * / 4 / b
+   d-gender = * / 10
+   d-town = * / 100
+   d-postcode = * / 10
+end
+
+sqlreader
+   name = reader
+   database = sql
+   query = "SELECT * FROM [Customers].[dbo].[Customers]"
+   begin
+      d-customer-id    = "CustomerId"
+      d-household-id   = "HouseholdId"
+      d-age            = "Age"
+      d-gender         = "Gender"
+      d-town           = "Town"
+      d-postcode       = "Postcode"
+   end
+end
+
+workspace
+    name = work
+    length = 1024
+end
+datafields
+    w-i = 1 / 4 / b / / 0
+    w-p = * / 4 / b
+end
+
+workspace 
+    name = pcodework
+    length = 8
+end
+datafields
+    w-scode     = 1 / 8
+      w-outward = 1 / 5
+        w-area  = 1 / 2
+      w-inward  = 6 / 3
+end
+
+postcode
+    name = postcode
+    postcode field = d-postcode
+    output field = w-scode
+end
+
+listknife database
+   name                  = lkdatabase
+   directory             = "C:\Databases\Test\lk100m"
+   file name prefix      = "test"
+   reference field       = d-customer-id
+   bitmap length         = 10000
+   file split            = 20000
+   bitmap version        = "1"
+   database version      = "1"
+   listknife description = "Customer Database"
+end
+
+listknife attribute
+   name = lk-gender
+   description = "Gender"
+   value field = d-gender
+   database = lkdatabase
+end
+
+listknife attribute
+   name = lk-town
+   description = "Town"
+   value field = d-town
+   database = lkdatabase
+end
+
+listknife attribute
+   name = lk-age
+   description = "Age"
+   value field = d-age
+   database = lkdatabase
+end
+
+listknife attribute
+   name = lk-postcode-area
+   description = "Postcode area"
+   value field = w-area
+   database = lkdatabase
+end
+
+process
+    open reader
+    loop
+        read reader
+        until eof
+
+        put lk-gender
+        put lk-town
+        put lk-age
+
+        do postcode 
+        put lk-postcode-area
+
+        inc w-i
+        w-p = w-i % 100000
+        if w-p = 0
+            display w-i
+        endif
+
+    endloop
+    close reader
+end

@@ -10,7 +10,7 @@ namespace Tyke.Net.Sections;
 
 [UsedImplicitly]
 [Section("listknife database")]
-internal class SectionLkDatabase : SectionBase
+internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
 {
     private string _directory;
     private string _prefix;
@@ -45,7 +45,6 @@ internal class SectionLkDatabase : SectionBase
     private const int StartAttrId = 2;
 
     internal SectionLkDatabase()
-        : base(SectionTypes.LkDatabase)
     {
         LinesParser = new SectionLines
         (
@@ -88,7 +87,7 @@ internal class SectionLkDatabase : SectionBase
     {
         Debug.Assert(filter != null);
 
-        int id = _filters.Count;
+        var id = _filters.Count;
 
         var x = _filters.Values.FirstOrDefault(v => string.Compare(v.Description, filter.Description, true) == 0);
         if (x != null)
@@ -170,19 +169,13 @@ internal class SectionLkDatabase : SectionBase
     private void ProcessOrphans()
     {
         // make sure everything is written out
-        foreach (var pair in _tokens)
+        foreach (var pair in _tokens.Where(pair => pair.Value.IsOrphaned(_tempUrn)))
         {
-            if (pair.Value.IsOrphaned(_tempUrn))
-                pair.Value.RemoveOrphan();
+            pair.Value.RemoveOrphan();
         }
     }
 
     #region parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseDirectory(string value)
     {
         _directory = Tools.StringTools.GetQuotedString(value);
@@ -232,7 +225,7 @@ internal class SectionLkDatabase : SectionBase
     }
     #endregion parsing
 
-    internal override void PreProcess()
+    public void PreProcess()
     {
         // create directory
         if (Directory.Exists(_directory))
@@ -289,11 +282,16 @@ internal class SectionLkDatabase : SectionBase
         }
     }
 
-    internal override void PostProcess()
+    public void PostProcess()
     {
         try
         {
+            Console.WriteLine($"Consolidating: {Name}");
+            var sw = Stopwatch.StartNew();
             Consolidate();
+            var ts = sw.Elapsed;
+            Console.WriteLine($"Completed in {ts.Hours:00}:{ts.Minutes:00}:{ts.Seconds:00}.{ts.Milliseconds / 10:00}");
+
         }
         catch (Exception e)
         {
@@ -301,7 +299,6 @@ internal class SectionLkDatabase : SectionBase
         }
     }
 
-    #region Consolidation
     private void Consolidate()
     {
         // Finish any writing
@@ -310,16 +307,9 @@ internal class SectionLkDatabase : SectionBase
             item.ForceDump();
         }
 
-        // order
-        var sorted = _tokens.Select(t => t.Key)
-            .OrderBy(x => x.AttributeId)
-            .ThenBy(x => x.Value, StringComparer.Ordinal);
-
         // Close and flush temp file
         _tempWriter.Flush();
         _tempWriter.Close();
-
-        HashSet<int> added = [];
 
         // start xml documents
         var attributesXml = new XDocument(
@@ -328,47 +318,56 @@ internal class SectionLkDatabase : SectionBase
         var valuesXml = new XDocument(
             new XElement("Values"));
 
+        var attributeElement = attributesXml.Element("Attributes");
+        var valuesElement = valuesXml.Element("Values");
+
+        // group by AttributeId 
+        var attributes = _tokens
+            .GroupBy(x => x.Key.AttributeId)
+            .OrderBy(g => g.Key);
+
         using (Stream stream = new FileStream(TempPathname, FileMode.Open, FileAccess.Read, FileShare.None))
         {
             using (var reader = new BinaryReader(stream))
             {
-                foreach (var tokenKey in sorted)
+                foreach (var attribute in attributes)
                 {
-                    var token = _tokens[tokenKey];
-                    token.AppendData(reader, _dataWriter);
+                    var valueCount = attribute.Count();
+                    var attributeId = attribute.Key;
 
-                    switch (tokenKey.AttributeId)
+                    if (attributeId == UniverseAttrId)
                     {
-                        case UniverseAttrId:
-                        {
-                            attributesXml.Element("Attributes").Add(GetAttributeElement(tokenKey.AttributeId, "Universe", null, "A", false));
-                            valuesXml.Element("Values").Add(GetValueElement(token, tokenKey.AttributeId, "Everybody", "Everybody"));
-                        }
-                            break;
-                        case FilterAttrId:
-                        {
-                            if (!added.Contains(tokenKey.AttributeId))
-                            {
-                                attributesXml.Element("Attributes").Add(GetAttributeElement(tokenKey.AttributeId, "Filter", null, "A", true));
-                                added.Add(tokenKey.AttributeId);
-                            }
+                        Debug.Assert(valueCount == 1);
+                        Debug.Assert(attribute.First().Key.Value == "Universe");
 
-                            valuesXml.Element("Values").Add(GetValueElement(token, tokenKey.AttributeId, tokenKey.Value, tokenKey.Value));
-                        }
-                            break;
-                        default:
-                        {
-                            var attribute = _attributes[tokenKey.AttributeId];
+                        var token = attribute.First().Value;
 
-                            if (!added.Contains(tokenKey.AttributeId))
-                            {
-                                attributesXml.Element("Attributes").Add(GetAttributeElement(tokenKey.AttributeId, attribute.Description, attribute.Group, attribute.TypeCode, false));
-                                added.Add(tokenKey.AttributeId);
-                            }
+                        attributeElement!.Add(GetAttributeElement(attributeId, "Universe", null, "A", false));
+                        valuesElement!.Add(GetValueElement(token, attributeId, "Everybody", "Everybody"));
 
-                            valuesXml.Element("Values").Add(GetValueElement(token, tokenKey.AttributeId, tokenKey.Value, attribute.GetValueDescription(tokenKey.Value)));
-                        }
-                            break;
+                        token.AppendData(reader, _dataWriter);
+
+                        continue;
+                    }
+
+                    var attr = _attributes[attributeId];
+
+                    if (attributeId == FilterAttrId)
+                    {
+                        attributeElement!.Add(GetAttributeElement(attributeId, "Filter", null, "A", true));
+                    }
+                    else
+                    {
+                        Console.WriteLine($"{attr.Description} - {valueCount:N0} values");
+                        attributeElement!.Add(GetAttributeElement(attributeId, attr.Description, attr.Group, attr.TypeCode, false));
+                    }
+
+                    foreach (var (key, token) in attribute.OrderBy(x => x.Key.Value, StringComparer.Ordinal))
+                    {
+                        // must come before xml add so that the offset is correct
+                        token.AppendData(reader, _dataWriter);
+
+                        valuesElement!.Add(GetValueElement(token, attributeId, key.Value, attr.GetValueDescription(key.Value)));
                     }
                 }
             }
@@ -391,7 +390,7 @@ internal class SectionLkDatabase : SectionBase
                 new XElement("DatabaseDescription", _description),
                 new XElement("DatabaseVersion", _databaseVersion),
                 new XElement("DataFile", Path.GetFileName(DataPathname)),
-                new XElement("FileLength", (_tempUrn / 8) + 100), 
+                new XElement("FileLength", (_tempUrn / 8) + 100),
                 new XElement("FileSplit", _fileSplit),
                 new XElement("MaxPermUrn", _maxPermUrn),
                 new XElement("MaxTempUrn", _tempUrn),
@@ -404,6 +403,7 @@ internal class SectionLkDatabase : SectionBase
         infoXml.Save(Path.Combine(_directory, "info.lki"));
 
         // Translation files
+        Console.WriteLine("Translations");
         using (var translators = new ListKnife.Translators(TransPathname, _directory))
         {
             translators.CreateTemp2Perm();
@@ -441,5 +441,4 @@ internal class SectionLkDatabase : SectionBase
 
         return element;
     }
-    #endregion
 }

@@ -25,7 +25,6 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     private SqlDataReader _reader;
 
     internal SectionSqlReader()
-        : base(SectionTypes.SqlReader)
     {
         LinesParser = new SectionLines
         (
@@ -44,7 +43,10 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
 
         try
         {
-            _command = new SqlCommand(_query.ToString(), _database.GetConnection());
+            _command = new SqlCommand(_query.ToString(), _database.GetConnection())
+            {
+                CommandTimeout = 3600 // An hour
+            };
                 
             if (_parameters.Count > 0)
                 AddParameters();
@@ -112,11 +114,6 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     }
         
     #region Parsing
-    protected void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseDatabase(string value)
     {
         _database = Symbols.SymbolTable.GetSymbol<SectionSqlDatabase>(value);

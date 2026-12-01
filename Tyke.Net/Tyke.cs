@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Linq;
+using Tyke.Net.Sections;
 
 namespace Tyke.Net;
 
@@ -95,7 +97,11 @@ internal static class Tyke
         if (section != null)
         {
             section.Compile();
-            section.PostCompile();
+
+            if (section is IPostCompile post)
+            {
+                post.PostCompile();
+            }
         }
     }
 
@@ -128,7 +134,7 @@ internal static class Tyke
         try
         {
             // pre process
-            foreach (var section in Symbols.SymbolTable.GetSections())
+            foreach (var section in Symbols.SymbolTable.GetSections().OfType<IPreProcess>())
             {
                 section.PreProcess();
             }
@@ -137,8 +143,10 @@ internal static class Tyke
             _process.Run();
 
             // post process
-            foreach (var section in Symbols.SymbolTable.GetSections())
+            foreach (var section in Symbols.SymbolTable.GetSections().OfType<IPostProcess>())
+            {
                 section.PostProcess();
+            }
         }
         catch (Exception e)
         {

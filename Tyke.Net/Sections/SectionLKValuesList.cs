@@ -5,12 +5,11 @@ namespace Tyke.Net.Sections;
 
 [UsedImplicitly]
 [Section("listknife values list")]
-internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock
+internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock, IPostCompile
 {
     private readonly Dictionary<string, string> _values = new();
 
     internal SectionLkValuesList()
-        : base(SectionTypes.LkValuesList)
     {
         LinesParser = new SectionLines
         (
@@ -19,7 +18,7 @@ internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock
         );
     }
 
-    internal override void PostCompile()
+    public void PostCompile()
     {
         if (_values == null || _values.Count == 0)
             Errors.Error.ReportError("No values declared");
@@ -31,14 +30,6 @@ internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock
 
         return _values.GetValueOrDefault(value, value);
     }
-
-    #region Parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-    #endregion Parsing
-
 
     #region ISectionBlock
     public void ProcessBlockLine(string line)

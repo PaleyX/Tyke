@@ -7,7 +7,6 @@ namespace Tyke.Net.Sections;
 internal class SectionWorkspace : SectionBufferBase
 {
     internal SectionWorkspace()
-        : base(SectionTypes.Workspace)
     {
         LinesParser = new SectionLines
         (
@@ -20,10 +19,5 @@ internal class SectionWorkspace : SectionBufferBase
     internal override void ReportStatistics()
     {
         // Nowt
-    }
-
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
     }
 }

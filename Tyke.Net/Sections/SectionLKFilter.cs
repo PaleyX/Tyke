@@ -7,7 +7,7 @@ namespace Tyke.Net.Sections;
 
 [UsedImplicitly]
 [Section("listknife filter")]
-internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut
+internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCompile
 {
     private string _description;
     private SectionLkDatabase _database;
@@ -19,7 +19,6 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut
     private uint _added;
 
     internal SectionLkFilter()
-        : base(SectionTypes.LkFilter)
     {
         LinesParser = new SectionLines
         (
@@ -75,7 +74,7 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut
         stats.Report();
     }
 
-    internal override void PostCompile()
+    public void PostCompile()
     {
         if (_fields.Count == 0)
         {
@@ -101,11 +100,6 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut
     }
 
     #region Parsing
-    private void ParseName(string value)
-    {
-        Symbols.SymbolTable.AddSymbol(value, this);
-    }
-
     private void ParseDescription(string value)
     {
         _description = Tools.StringTools.GetQuotedString(value);

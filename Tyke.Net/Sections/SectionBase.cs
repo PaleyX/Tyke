@@ -7,13 +7,6 @@ internal abstract class SectionBase : SymbolBase
 {
     protected SectionLines LinesParser;
         
-    internal SectionBase(SectionTypes sectionType)
-    {
-        SectionType = sectionType;
-    }
-
-    internal SectionTypes SectionType { get; }
-
     internal abstract void ReportStatistics();
 
     internal void Compile()
@@ -24,7 +17,8 @@ internal abstract class SectionBase : SymbolBase
         LinesParser.Parse();
     }
 
-    internal virtual void PostCompile() { }
-    internal virtual void PreProcess() { }
-    internal virtual void PostProcess() { }
+    protected void ParseName(string value)
+    {
+        SymbolTable.AddSymbol(value, this);
+    }
 }

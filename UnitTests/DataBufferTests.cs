@@ -24,7 +24,8 @@ public class DataBufferTests
         var source = CreateBuffer("ABCDE");
         var destination = CreateBuffer("     ");
 
-        destination.Insert(source, 0, 5, 0, 5);
+        //destination.Insert(source, 0, 5, 0, 5);
+        destination.Insert(source.AsReadOnlySpan(0, 5), destination.AsSpan(0, 5));
 
         Assert.Equal("ABCDE", destination.GetStringExact(0, 5));
     }
@@ -35,7 +36,8 @@ public class DataBufferTests
         var source = CreateBuffer("ABC");
         var destination = CreateBuffer("XXXXXXXX");
 
-        destination.Insert(source, 0, 3, 0, 8);
+        //destination.Insert(source, 0, 3, 0, 8);
+        destination.Insert(source.AsReadOnlySpan(0, 3), destination.AsSpan(0, 8));
 
         Assert.Equal("ABC     ", destination.GetStringExact(0, 8));
     }
@@ -46,7 +48,8 @@ public class DataBufferTests
         var source = CreateBuffer("ABCDEFG");
         var destination = CreateBuffer("XXX");
 
-        destination.Insert(source, 0, 7, 0, 3);
+        //destination.Insert(source, 0, 7, 0, 3);
+        destination.Insert(source.AsReadOnlySpan(0, 7), destination.AsSpan(0, 3));
 
         Assert.Equal("ABC", destination.GetStringExact(0, 3));
     }
@@ -56,7 +59,8 @@ public class DataBufferTests
     {
         var buffer = CreateBuffer("ABCDEFGHIJ");
 
-        buffer.Insert(buffer, 0, 3, 6, 3);
+        //buffer.Insert(buffer, 0, 3, 6, 3);
+        buffer.Insert(buffer.AsReadOnlySpan(0, 3), buffer.AsSpan(6, 3));
 
         Assert.Equal("ABCDEFABCJ", buffer.GetStringExact(0, 10));
     }
@@ -66,7 +70,8 @@ public class DataBufferTests
     {
         var buffer = CreateBuffer("ABCDEFGHIJ");
 
-        buffer.Insert(buffer, 0, 5, 2, 5);
+        //buffer.Insert(buffer, 0, 5, 2, 5);
+        buffer.Insert(buffer.AsReadOnlySpan(0, 5), buffer.AsSpan(2, 5));
 
         Assert.Equal("ABABCDEHIJ", buffer.GetStringExact(0, 10));
     }
@@ -76,7 +81,8 @@ public class DataBufferTests
     {
         var buffer = CreateBuffer("ABCDEFGHIJ");
 
-        buffer.Insert(buffer, 2, 5, 0, 5);
+        //buffer.Insert(buffer, 2, 5, 0, 5);
+        buffer.Insert(buffer.AsReadOnlySpan(2, 5), buffer.AsSpan(0, 5));
 
         Assert.Equal("CDEFGFGHIJ", buffer.GetString(0, 10));
     }
@@ -86,7 +92,8 @@ public class DataBufferTests
     {
         var buffer = CreateBuffer("ABCDEFGHIJ");
 
-        buffer.Insert(buffer, 0, 3, 2, 6);
+        //buffer.Insert(buffer, 0, 3, 2, 6);
+        buffer.Insert(buffer.AsReadOnlySpan(0, 3), buffer.AsSpan(2, 6));
 
         Assert.Equal("ABABC   IJ", buffer.GetStringExact(0, 10));
     }
@@ -96,8 +103,9 @@ public class DataBufferTests
     {
         var buffer = CreateBuffer("ABCDEFGHIJ");
 
-        buffer.Insert(buffer, 2, 5, 2, 5);
-
+        //buffer.Insert(buffer, 2, 5, 2, 5);
+        buffer.Insert(buffer.AsReadOnlySpan(2, 5), buffer.AsSpan(2, 5));
+        
         Assert.Equal("ABCDEFGHIJ", buffer.GetStringExact(0, 10));
     }
 
@@ -106,7 +114,8 @@ public class DataBufferTests
     {
         var buffer = CreateBuffer("ABCDEFGHIJ");
 
-        buffer.Insert(buffer, 0, 3, 5, 6);
+        //buffer.Insert(buffer, 0, 3, 5, 6);
+        buffer.Insert(buffer.AsReadOnlySpan(0, 3), buffer.AsSpan(5, 6));
 
         Assert.Equal("ABCDEABC   ", buffer.GetStringExact(0, 11));
     }
