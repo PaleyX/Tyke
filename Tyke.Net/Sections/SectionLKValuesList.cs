@@ -46,7 +46,6 @@ internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock, IPostCo
         if(string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(description))
             return;
 
-
         value = Normalise(value);               
 
         if (!_values.TryAdd(value, description))

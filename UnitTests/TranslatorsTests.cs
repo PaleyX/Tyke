@@ -26,7 +26,7 @@ public sealed class TranslatorsTests : IDisposable
     {
         var transFile = CreateTranslatorFile(4, 2, 5, 1, 3);
 
-        var translators = new Translators(transFile, _directory);
+        var translators = new Translators(transFile, _directory, 5);
         translators.CreateTemp2Perm();
 
         var result = ReadInts(Path.Combine(_directory, "TempPerm.dat"));
@@ -41,7 +41,7 @@ public sealed class TranslatorsTests : IDisposable
     {
         var transFile = CreateTranslatorFile(2, 3, 4, 5, 1);
 
-        var translators = new Translators(transFile, _directory);
+        var translators = new Translators(transFile, _directory, 5);
         translators.CreatePerm2Temp();
 
         var result = ReadInts(
@@ -61,7 +61,7 @@ public sealed class TranslatorsTests : IDisposable
         ];
 
         var transFile = CreateTranslatorFile(tempToPerm);
-        var translators = new Translators(transFile, _directory);
+        var translators = new Translators(transFile, _directory, tempToPerm.Max());
 
         translators.CreateTemp2Perm();
         translators.CreatePerm2Temp();
@@ -91,7 +91,7 @@ public sealed class TranslatorsTests : IDisposable
     {
         var transFile = CreateTranslatorFile(1);
 
-        var translators = new Translators(transFile, _directory);
+        var translators = new Translators(transFile, _directory, 1);
         translators.CreatePerm2Temp();
 
         var result = ReadInts(
@@ -116,12 +116,11 @@ public sealed class TranslatorsTests : IDisposable
         {
             var swap = rng.Next(i + 1);
 
-            (values[i], values[swap]) =
-                (values[swap], values[i]);
+            (values[i], values[swap]) = (values[swap], values[i]);
         }
 
         var transFile = CreateTranslatorFile(values);
-        var translators = new Translators(transFile, _directory);
+        var translators = new Translators(transFile, _directory, values.Max());
 
         translators.CreatePerm2Temp();
 
@@ -141,7 +140,7 @@ public sealed class TranslatorsTests : IDisposable
     }
 
     [Fact]
-    public void CreatePerm2Temp_HandlesVeryUnevenUrnDistribution()
+    public void CreatePerm2Temp_HandlesSparsePermUrnSpace()
     {
         const int maxPerm = 5_000_000;
 
@@ -158,13 +157,12 @@ public sealed class TranslatorsTests : IDisposable
 
         var transFile = CreateTranslatorFile(tempToPerm);
 
-        var translators = new Translators(transFile, _directory);
+        var translators = new Translators(transFile, _directory, tempToPerm.Max());
         translators.CreatePerm2Temp();
 
         var pathname = Path.Combine(_directory, "PermTemp.dat");
 
-        using var stream =
-            File.OpenRead(pathname);
+        using var stream = File.OpenRead(pathname);
 
         Assert.True(
             stream.Length >=
@@ -181,8 +179,7 @@ public sealed class TranslatorsTests : IDisposable
         Assert.Equal(1, values[maxPerm]);
     }
 
-    private string CreateTranslatorFile(
-        params int[] values)
+    private string CreateTranslatorFile(params int[] values)
     {
         var pathname = Path.Combine(_directory, "Trans.dat");
 

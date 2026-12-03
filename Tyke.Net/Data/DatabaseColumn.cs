@@ -83,30 +83,32 @@ internal class DatabaseColumn
 
     internal void Set(SqlDataReader reader)
     {
-        if (_type == ColumnTypes.String)
+        switch (_type)
         {
-            var x = _datafield as DatafieldAlpha;
+            case ColumnTypes.String:
+            {
+                var x = _datafield as DatafieldAlpha;
 
-            if (reader.IsDBNull(_ordinal))
-                x.Set("");
-            else
-                x.Set(reader.GetString(_ordinal));
+                if (reader.IsDBNull(_ordinal))
+                    x.Set("");
+                else
+                    x.Set(reader.GetString(_ordinal));
 
-            return;
+                return;
+            }
+            case ColumnTypes.Int:
+            {
+                var x = _datafield as DatafieldBinary;
+
+                if (reader.IsDBNull(_ordinal))
+                    x.SetMax();
+                else
+                    x.Set(Convert.ToUInt32(reader[_ordinal]));
+
+                return;
+            }
+            default:
+                throw new TykeRunTimeException("Unknown type setting database field");
         }
-
-        if (_type == ColumnTypes.Int)
-        {
-            var x = _datafield as DatafieldBinary;
-
-            if (reader.IsDBNull(_ordinal))
-                x.SetMax();
-            else
-                x.Set(Convert.ToUInt32(reader[_ordinal]));
-
-            return;
-        }
-
-        throw new TykeRunTimeException("Unknown type setting database field");
     }
 }

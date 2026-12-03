@@ -8,10 +8,11 @@ internal class Translators
 {
     private readonly long _maxPermUrn;
 
-    internal Translators(string transPathname, string directory)
+    internal Translators(string transPathname, string directory, long maxPermUrn)
     {
         TransPathname = transPathname;
         Directory = directory;
+        _maxPermUrn = maxPermUrn;
     }
 
     private string TransPathname { get; }
@@ -103,32 +104,7 @@ internal class Translators
 
         try
         {
-            //TODO: should be able to pass in the maxTempUrn from lkdatabase
-            //
-            // First pass - determine maximum temp URN so
-            // we know how large the output file needs to be.
-            //
-            int maxTemp = 0;
-
-            using (var stream = new FileStream(
-                TransPathname,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.None))
-            using (var reader = new BinaryReader(stream))
-            {
-                var count = stream.Length / sizeof(int);
-
-                for (long i = 0; i < count; i++)
-                {
-                    var temp = reader.ReadInt32();
-
-                    if (temp > maxTemp)
-                        maxTemp = temp;
-                }
-            }
-
-            var fileLength = ((long)maxTemp + 1) * sizeof(int);
+            var fileLength = (_maxPermUrn + 1) * sizeof(int);
 
             //
             // Create the output file at its final size.
@@ -167,7 +143,7 @@ internal class Translators
 
             var entries = inputStream.Length / sizeof(int);
 
-            int urn = 0;
+            var urn = 0;
 
             for (long i = 0; i < entries; i++)
             {

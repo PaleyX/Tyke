@@ -92,7 +92,7 @@ internal static class StringTools
     internal static (string, string) SplitOnEquals(string line, bool reportError = true)
     {
         // split on '='
-        var pos = line.IndexOf("=");
+        var pos = line.IndexOf("=", StringComparison.Ordinal);
         if (pos < 0)
         {
             if(reportError)
