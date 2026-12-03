@@ -89,7 +89,6 @@ internal static class SymbolTable
         if (!Tyke.Context.Symbols.TryAdd(symbolBase.Name, symbolBase))
         {
             Errors.Error.ReportError("Duplicate symbol name: " + symbolBase.Name);
-            return;
         }
     }
 }
