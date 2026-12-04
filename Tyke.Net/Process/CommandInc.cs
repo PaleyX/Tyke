@@ -19,8 +19,6 @@ internal class CommandInc : CommandBase
         var token = stack.Pop();
 
         _field = Symbols.SymbolTable.GetSymbol<Data.DatafieldBinary>(token);
-        if (_field == null)
-            return;
     }
 
     internal override CommandBase Process()

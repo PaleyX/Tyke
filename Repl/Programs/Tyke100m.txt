@@ -77,6 +77,16 @@ listknife database
    listknife description = "Customer Database"
 end
 
+listknife filter
+    name = lk-filter
+    description = "One per household"
+    database = lkdatabase
+    begin
+        d-postcode
+        d-household-id
+    end
+end
+
 listknife attribute
    name = lk-gender
    description = "Gender"
@@ -241,6 +251,8 @@ process
     loop
         read reader
         until eof
+
+        put lk-filter
 
         put lk-gender
         put lk-town

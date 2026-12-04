@@ -163,9 +163,13 @@ internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
         _transWriter.Write(_permUrn);
 
         if (_tempUrn % 10000 == 0)
+        {
             ProcessOrphans();
+        }
     }
 
+    // this looks like it could eat up a lot of time, but I have measured it
+    // and the time is negligible compared to the rest of the processing
     private void ProcessOrphans()
     {
         // make sure everything is written out
@@ -332,42 +336,57 @@ internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
             {
                 foreach (var attribute in attributes)
                 {
+                    //TODO: very clumsy - repeat code and only one filter allowed                 
+
                     var valueCount = attribute.Count();
                     var attributeId = attribute.Key;
 
-                    if (attributeId == UniverseAttrId)
+                    switch (attributeId)
                     {
-                        Debug.Assert(valueCount == 1);
-                        Debug.Assert(attribute.First().Key.Value == "Universe");
+                        case UniverseAttrId:
+                        {
+                            Debug.Assert(valueCount == 1);
+                            Debug.Assert(attribute.First().Key.Value == "Universe");
 
-                        var token = attribute.First().Value;
+                            var token = attribute.First().Value;
 
-                        attributeElement!.Add(GetAttributeElement(attributeId, "Universe", null, "A", false));
-                        valuesElement!.Add(GetValueElement(token, attributeId, "Everybody", "Everybody"));
+                            attributeElement!.Add(GetAttributeElement(attributeId, "Universe", null, "A", false));
+                            valuesElement!.Add(GetValueElement(token, attributeId, "Everybody", "Everybody"));
 
-                        token.AppendData(reader, _dataWriter);
+                            token.AppendData(reader, _dataWriter);
 
-                        continue;
-                    }
+                            break;
+                        }
+                        case FilterAttrId:
+                        {
+                            Debug.Assert(valueCount == 1);
 
-                    var attr = _attributes[attributeId];
+                            attributeElement!.Add(GetAttributeElement(attributeId, "Filter", null, "A", true));
+                        
+                            foreach (var (key, token) in attribute.OrderBy(x => x.Key.Value, StringComparer.Ordinal))
+                            {
+                                token.AppendData(reader, _dataWriter);
+                                valuesElement!.Add(GetValueElement(token, attributeId, key.Value, key.Value));
+                            }
 
-                    if (attributeId == FilterAttrId)
-                    {
-                        attributeElement!.Add(GetAttributeElement(attributeId, "Filter", null, "A", true));
-                    }
-                    else
-                    {
-                        Console.WriteLine($"{attr.Description} - {valueCount:N0} values");
-                        attributeElement!.Add(GetAttributeElement(attributeId, attr.Description, attr.Group, attr.TypeCode, false));
-                    }
+                            break;
+                        }
+                        default:
+                        {
+                            var attr = _attributes[attributeId];
 
-                    foreach (var (key, token) in attribute.OrderBy(x => x.Key.Value, StringComparer.Ordinal))
-                    {
-                        // must come before xml add so that the offset is correct
-                        token.AppendData(reader, _dataWriter);
+                            Console.WriteLine($"{attr.Description} - {valueCount:N0} values");
+                            attributeElement!.Add(GetAttributeElement(attributeId, attr.Description, attr.Group, attr.TypeCode, false));
 
-                        valuesElement!.Add(GetValueElement(token, attributeId, key.Value, attr.GetValueDescription(key.Value)));
+                            foreach (var (key, token) in attribute.OrderBy(x => x.Key.Value, StringComparer.Ordinal))
+                            {
+                                // must come before xml add so that the offset is correct
+                                token.AppendData(reader, _dataWriter);
+                                valuesElement!.Add(GetValueElement(token, attributeId, key.Value, attr.GetValueDescription(key.Value)));
+                            }
+
+                            break;
+                        }
                     }
                 }
             }

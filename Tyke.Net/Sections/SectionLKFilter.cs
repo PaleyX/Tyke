@@ -99,7 +99,6 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCo
         }
     }
 
-    #region Parsing
     private void ParseDescription(string value)
     {
         _description = Tools.StringTools.GetQuotedString(value);
@@ -119,17 +118,15 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCo
     {
 
         // one datafield
-        Parser.Tokeniser stack = new Parser.Tokeniser(line);
+        var stack = new Parser.Tokeniser(line);
 
         // just one
         if (!stack.VerifyCount(1))
             return;
 
         // must be a datafield
-        Data.DatafieldBase datafield = Symbols.SymbolTable.GetSymbol<Data.DatafieldBase>(stack.Pop());
+        var datafield = Symbols.SymbolTable.GetSymbol<Data.DatafieldBase>(stack.Pop());
         if (datafield != null)
             _fields.Add(datafield);
     }
-    #endregion Parsing
-
 }

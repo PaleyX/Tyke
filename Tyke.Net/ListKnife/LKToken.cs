@@ -133,10 +133,7 @@ internal class LkToken
 
     internal bool IsOrphaned(int tempUrn)
     {
-        if (_buffer == null)
-            return false;
-
-        return _buffer.Overflow(tempUrn);
+        return _buffer != null && _buffer.Overflow(tempUrn);
     }
 
     internal void RemoveOrphan()
