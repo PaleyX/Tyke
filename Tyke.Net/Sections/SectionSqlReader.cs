@@ -1,8 +1,8 @@
 ﻿using JetBrains.Annotations;
-using Microsoft.Data.SqlClient;
+//using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
-using System.Data;
+using System.Data.Common;
 using System.Diagnostics;
 using System.Linq;
 
@@ -21,8 +21,8 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     private int _read;
     private int _close;
 
-    private SqlCommand _command;
-    private SqlDataReader _reader;
+    private DbCommand _command;
+    private DbDataReader _reader;
 
     internal SectionSqlReader()
     {
@@ -35,33 +35,42 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
             new SectionLine("parameter", ParseParameter, false, false)
         );
     }
-
     public void Open()
     {
         if (_reader != null)
-            throw new TykeRunTimeException("Attempt to open already open SqlReader", Name);
+            throw new TykeRunTimeException(
+                "Attempt to open already open SqlReader",
+                Name);
 
         try
         {
-            _command = new SqlCommand(_query.ToString(), _database.GetConnection())
-            {
-                CommandTimeout = 3600 // An hour
-            };
-                
+            _command = _database.GetConnection().CreateCommand();
+
+            _command.CommandText = _query.ToString();
+            _command.CommandTimeout = 3600;
+
             if (_parameters.Count > 0)
                 AddParameters();
 
-            ColumnMapping();
             _reader = _command.ExecuteReader();
+
+            ColumnMapping(_reader);
+
+            ++_open;
         }
         catch (Exception e)
         {
-            throw new TykeRunTimeException("Cannot open SqlReader: " + e.Message, Name);
+            _reader?.Dispose();
+            _command?.Dispose();
+
+            _reader = null;
+            _command = null;
+
+            _database.ReleaseConnection();
+
+            throw new TykeRunTimeException($"Cannot open SqlReader: {e.Message}", Name);
         }
-
-        ++_open;
     }
-
     public void Read()
     {
         try
@@ -86,17 +95,25 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     public void Close()
     {
         if (_reader == null)
-            throw new TykeRunTimeException("Attempt to close unopen SqlReader", Name);
+            throw new TykeRunTimeException(
+                "Attempt to close unopen SqlReader",
+                Name);
 
         try
         {
-            _reader.Close();
-            _database.ReleaseConnection();
+            _reader.Dispose();
             _reader = null;
+
+            _command?.Dispose();
+            _command = null;
+
+            _database.ReleaseConnection();
         }
         catch (Exception e)
         {
-            throw new TykeRunTimeException("Cannot close SqlReader: " + e.Message, Name);
+            throw new TykeRunTimeException(
+                "Cannot close SqlReader: " + e.Message,
+                Name);
         }
 
         ++_close;
@@ -167,44 +184,46 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
             _columns.Add(new Data.DatabaseColumn(datafield, columnName));
     }
 
-    private void ColumnMapping()
+    private void ColumnMapping(DbDataReader reader)
     {
         try
         {
-            using var reader = _command.ExecuteReader(CommandBehavior.SchemaOnly);
-            var schema = reader.GetSchemaTable();
-
-            foreach (DataRow row in schema.Rows)
+            for (var ordinal = 0; ordinal < reader.FieldCount; ordinal++)
             {
-                var name = row[0].ToString();
-                var ordinal = (int)row[1];
-                var size = (int)row[2];
-                var type = row[24].ToString();
+                var name = reader.GetName(ordinal);
 
-                // find column
-                var map = _columns.FirstOrDefault(c => string.Compare(c.MappedTo, name, true) == 0);
-                map?.SetMapping(ordinal, size, type);
+                var map = _columns.FirstOrDefault(
+                    c => string.Equals(
+                        c.MappedTo,
+                        name,
+                        StringComparison.OrdinalIgnoreCase));
+
+                map?.SetMapping(ordinal, reader.GetFieldType(ordinal));
             }
         }
         catch (Exception e)
         {
-            throw new TykeRunTimeException("Error mapping columns: " + e.Message, Name);
+            throw new TykeRunTimeException($"Error mapping columns: {e.Message}", Name);
         }
 
-        // any not mapped
-        if (_columns.Count(c => !c.IsMapped) > 0)
+        var unmapped = _columns.Where(c => !c.IsMapped).ToList();
+
+        if (unmapped.Count == 0)
+            return;
+
+        Errors.Error.NonTerminatingRuntimeError(
+            $"Unmapped column(s) found opening SqlReader: {Name}");
+
+        foreach (var column in unmapped)
         {
-            Errors.Error.NonTerminatingRuntimeError("Unmapped column(s) found opening SqlReader: {0}", Name);
-
-            foreach (var column in _columns.Where(c => !c.IsMapped))
-            {
-                Errors.Error.NonTerminatingRuntimeError("No mapping found for {0}", column.MappedTo);
-            }
-
-            throw new TykeRunTimeException("Unmapped columns", Name);
+            Errors.Error.NonTerminatingRuntimeError(
+                $"No mapping found for {column.MappedTo}");
         }
-    }
 
+        throw new TykeRunTimeException(
+            $"Unmapped columns found in SqlReader: {Name}",
+            Name);
+    }
     private void SetDatafields()
     {
         foreach (var column in _columns)
@@ -217,21 +236,23 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     {
         Debug.Assert(_command != null);
 
-        foreach (var parameter in _parameters)
-        {
-            switch(parameter.Item1.DatafieldType)
-            {
-                case Data.DatafieldBase.DatafieldTypes.Alpha:
-                    _command.Parameters.Add(parameter.Item2, SqlDbType.NVarChar);
-                    _command.Parameters[parameter.Item2].Value = (parameter.Item1 as Data.DatafieldAlpha).ToString();
-                    break;
-                case Data.DatafieldBase.DatafieldTypes.Binary:
-                    _command.Parameters.Add(parameter.Item2, SqlDbType.Int);
-                    _command.Parameters[parameter.Item2].Value = Convert.ToInt32((parameter.Item1 as Data.DatafieldBinary).GetDWord());
-                    break;
-                default:
-                    throw new TykeRunTimeException("Unknown datafield type", Name);
-            }
-        }
+        throw new NotImplementedException(nameof(AddParameters));
+
+        //foreach (var parameter in _parameters)
+        //{
+        //    switch(parameter.Item1.DatafieldType)
+        //    {
+        //        case Data.DatafieldBase.DatafieldTypes.Alpha:
+        //            _command.Parameters.Add(parameter.Item2, SqlDbType.NVarChar);
+        //            _command.Parameters[parameter.Item2].Value = (parameter.Item1 as Data.DatafieldAlpha).ToString();
+        //            break;
+        //        case Data.DatafieldBase.DatafieldTypes.Binary:
+        //            _command.Parameters.Add(parameter.Item2, SqlDbType.Int);
+        //            _command.Parameters[parameter.Item2].Value = Convert.ToInt32((parameter.Item1 as Data.DatafieldBinary).GetDWord());
+        //            break;
+        //        default:
+        //            throw new TykeRunTimeException("Unknown datafield type", Name);
+        //    }
+        //}
     }
 }

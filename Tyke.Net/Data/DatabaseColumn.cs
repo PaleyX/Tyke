@@ -1,27 +1,17 @@
 ﻿using System;
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 
 namespace Tyke.Net.Data;
 
 internal class DatabaseColumn
 {
-    private enum ColumnTypes
-    {
-        Undefined,
-        Int,
-        String
-    }
-
     private readonly DatafieldBase _datafield;
-
     private int _ordinal;
-    private int _size;
-    private ColumnTypes _type;
 
-    internal DatabaseColumn(DatafieldBase datafield, string mappedto)
+    internal DatabaseColumn(DatafieldBase datafield, string mappedTo)
     {
         _datafield = datafield;
-        MappedTo = mappedto;
+        MappedTo = mappedTo;
 
         IsMapped = false;
     }
@@ -34,81 +24,70 @@ internal class DatabaseColumn
         private set;
     }
 
-    internal void SetMapping(int ordinal, int size, string type)
+    internal void SetMapping(int ordinal, Type fieldType)
     {
         IsMapped = true;
 
         _ordinal = ordinal;
-        _size = size;
 
-        switch (type)
+        if (fieldType == typeof(string))
         {
-            case "int": case"tinyint":
-                _type = ColumnTypes.Int;
-                break;
-            case "nvarchar": case "nchar":
-                _type = ColumnTypes.String;
-                break;
-            default:
-                _type = ColumnTypes.Undefined;
-                Errors.Error.SyntaxError("Unsupported data type: " + type);
-                break;
-        }
-
-        if (_type != ColumnTypes.Undefined)
-        {
-            if (_type == ColumnTypes.Int)
+            if (_datafield is not DatafieldAlpha)
             {
-                if (_datafield is not DatafieldBinary)
-                {
-                    Errors.Error.ReportError("Cannot map database type to datafield type on {0}", _datafield.Name);
-                }
-
-                return;
+                Errors.Error.ReportError($"Cannot map database type to datafield type on {_datafield.Name}");
             }
 
-            if (_type == ColumnTypes.String)
-            {
-                if (_datafield is not DatafieldAlpha)
-                {
-                    Errors.Error.ReportError("Cannot map database type to datafield type on {0}", _datafield.Name);
-                }
+            return;
+        }
 
-                return;
+        if (fieldType == typeof(long) ||
+            fieldType == typeof(int) ||
+            fieldType == typeof(short) ||
+            fieldType == typeof(byte))
+        {
+            if (_datafield is not DatafieldBinary)
+            {
+                Errors.Error.ReportError($"Cannot map database type to datafield type on {_datafield.Name}");
             }
 
-            throw new TykeRunTimeException("Unknown type mapping datafields");
+            return;
         }
+
+        Errors.Error.SyntaxError($"Unsupported data type: {fieldType.Name}");
     }
 
-    internal void Set(SqlDataReader reader)
+    internal void Set(DbDataReader reader)
     {
-        switch (_type)
+        switch (_datafield)
         {
-            case ColumnTypes.String:
+            case DatafieldAlpha alpha:
             {
-                var x = _datafield as DatafieldAlpha;
-
                 if (reader.IsDBNull(_ordinal))
-                    x.Set("");
+                {
+                    alpha.Set("");
+                }
                 else
-                    x.Set(reader.GetString(_ordinal));
+                {
+                    alpha.Set(reader.GetString(_ordinal));
+                }
 
                 return;
             }
-            case ColumnTypes.Int:
+            case DatafieldBinary binary:
             {
-                var x = _datafield as DatafieldBinary;
-
                 if (reader.IsDBNull(_ordinal))
-                    x.SetMax();
+                {
+                    binary.SetMax();
+                }
                 else
-                    x.Set(Convert.ToUInt32(reader[_ordinal]));
+                {
+                    binary.Set(Convert.ToUInt32(reader.GetValue(_ordinal)));
+                }
 
                 return;
             }
             default:
-                throw new TykeRunTimeException("Unknown type setting database field");
+                throw new TykeRunTimeException($"Unsupported datafield type {_datafield.GetType().Name}");
         }
     }
 }

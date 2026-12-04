@@ -1,7 +1,9 @@
 ﻿using JetBrains.Annotations;
-using Microsoft.Data.SqlClient;
+//using Microsoft.Data.SqlClient;
 using System;
+using System.Data.Common;
 using System.Diagnostics;
+using Microsoft.Data.SqlClient;
 
 namespace Tyke.Net.Sections;
 
@@ -9,8 +11,15 @@ namespace Tyke.Net.Sections;
 [Section("sqldatabase")]
 internal class SectionSqlDatabase : SectionBase
 {
+    private enum Provider
+    {
+        SqlServer,
+        Sqlite
+    }
+
+    private Provider _provider = Provider.SqlServer;
     private string _connectionString;
-    private SqlConnection _connection;
+    private DbConnection _connection;
     private int _refCount;
 
     internal SectionSqlDatabase()
@@ -19,6 +28,7 @@ internal class SectionSqlDatabase : SectionBase
         (
             this,
             new SectionLine("name", ParseName),
+            new SectionLine("type", ParseType),
             new SectionLine("connection string", ParseConnectionString)
         );
     }
@@ -28,7 +38,7 @@ internal class SectionSqlDatabase : SectionBase
         // Nowt
     }
 
-    internal SqlConnection GetConnection()
+    internal DbConnection GetConnection()
     {
         if (_refCount == 0)
         {
@@ -36,7 +46,15 @@ internal class SectionSqlDatabase : SectionBase
 
             try
             {
-                _connection = new SqlConnection(_connectionString);
+                DbProviderFactory factory = _provider switch
+                {
+                    Provider.SqlServer => SqlClientFactory.Instance,
+                    Provider.Sqlite => Microsoft.Data.Sqlite.SqliteFactory.Instance,
+                    _ => throw new TykeRunTimeException("Unknown database provider", Name)
+                };
+
+                _connection = factory.CreateConnection();
+                _connection.ConnectionString = _connectionString;
                 _connection.Open();
             }
             catch (Exception e)
@@ -64,10 +82,18 @@ internal class SectionSqlDatabase : SectionBase
         }
     }
 
-    #region Parsing
     private void ParseConnectionString(string value)
     {
         _connectionString = Tools.StringTools.GetQuotedString(value);
     }
-    #endregion Parsing
+
+    private void ParseType(string value)
+    {
+        _provider = value.ToLowerInvariant() switch
+        {
+            "sqlserver" => Provider.SqlServer,
+            "sqlite" => Provider.Sqlite,
+            _ => throw new TykeRunTimeException($"Unknown database type: {value}&", Name)
+        };
+    }
 }

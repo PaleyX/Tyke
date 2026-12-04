@@ -1,6 +1,9 @@
 sqldatabase
    name = sql
-   connection string = "Server=localhost\SQLEXPRESS;Database=1000 Sales;Integrated Security=True;TrustServerCertificate=True;"
+   ^type = SqlServer
+   type = Sqlite
+   ^connection string = "Server=localhost\SQLEXPRESS;Database=1000 Sales;Integrated Security=True;TrustServerCertificate=True;"
+   connection string = "Data Source=C:\Databases\Customers\Customers.db"
 end
 
 workspace
@@ -19,8 +22,13 @@ end
 sqlreader
    name = reader
    database = sql
-   ^query = "SELECT * FROM [Customers].[dbo].[Customers]"
-   query = "SELECT * FROM [Customers].[dbo].[Customers] ORDER BY Postcode, HouseholdId, CustomerId"
+   ^ Sql Server
+   ^ query = "SELECT * FROM [Customers].[dbo].[Customers]"
+   ^ query = "SELECT * FROM [Customers].[dbo].[Customers] ORDER BY Postcode, HouseholdId, CustomerId"
+   ^ query = "SELECT TOP 1000 * FROM [Customers].[dbo].[Customers]"
+   ^ Sqlite
+   ^query = "SELECT * FROM Customers LIMIT 1000"
+   query = "SELECT * FROM Customers ORDER BY Postcode, HouseholdId, CustomerId"
    begin
       d-customer-id    = "CustomerId"
       d-household-id   = "HouseholdId"
