@@ -404,11 +404,9 @@ internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
 
         // Translation files
         Console.WriteLine("Translations");
-        using (var translators = new ListKnife.Translators(TransPathname, _directory))
-        {
-            translators.CreateTemp2Perm();
-            translators.CreatePerm2Temp();
-        }
+        var translators = new ListKnife.Translators(TransPathname, _directory, _maxPermUrn);
+        translators.CreateTemp2Perm();
+        translators.CreatePerm2Temp();
     }
 
     private static XElement GetAttributeElement(int attributeId, string name, string group, string type, bool system)

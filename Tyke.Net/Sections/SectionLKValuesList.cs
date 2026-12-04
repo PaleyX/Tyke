@@ -31,7 +31,6 @@ internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock, IPostCo
         return _values.GetValueOrDefault(value, value);
     }
 
-    #region ISectionBlock
     public void ProcessBlockLine(string line)
     {
         var pair = Tools.StringTools.SplitOnEquals(line);
@@ -47,16 +46,13 @@ internal class SectionLkValuesList : SectionLkValuesBase, ISectionBlock, IPostCo
         if(string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(description))
             return;
 
-
         value = Normalise(value);               
 
         if (!_values.TryAdd(value, description))
         {
             Errors.Error.ReportError("Value already exists in values list");
-            return;
         }
     }
-    #endregion ISectionBlock
 
     private static string Normalise(string value) => value.ToLowerInvariant();
 }

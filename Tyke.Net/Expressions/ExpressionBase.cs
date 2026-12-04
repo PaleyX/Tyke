@@ -4,17 +4,6 @@ namespace Tyke.Net.Expressions;
 
 internal abstract class ExpressionBase 
 {
-    //internal enum ExpressionTypes
-    //{
-    //    Unknown,
-    //    Indicator,
-    //    List,
-    //    Simple,
-    //    Range,
-    //    Select,
-    //    IsBool
-    //}
-
     internal abstract bool Evaluate();
     internal abstract void ParseExpression(Parser.Tokeniser stack);
 
@@ -98,6 +87,5 @@ internal abstract class ExpressionBase
         var tokeniser = new Parser.Tokeniser(line);
 
         return GetExpression(tokeniser);
-
     }
 }

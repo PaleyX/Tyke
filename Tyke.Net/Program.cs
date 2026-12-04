@@ -17,10 +17,9 @@ class Program
             return 1;
         }
 
-        int result = Tyke.Run(args[0]);
+        var result = Tyke.Run(args[0]);
 
         Console.WriteLine("Finished...");
-        //Console.ReadKey();
 
         return result;
     }

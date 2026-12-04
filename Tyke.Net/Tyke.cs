@@ -71,7 +71,11 @@ internal static class Tyke
         }
 
         if (Errors.Error.HasErrors)
+        {
             Console.WriteLine($"{Errors.Error.ErrorCount} Errors found");
+
+            result = Errors.Error.ErrorCount;
+        }
         else
         {
             Console.WriteLine("No errors found during compile");

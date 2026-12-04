@@ -123,7 +123,6 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     {
         _query = new Data.OperandAlpha();
         _query.SetFromToken(value);
-
     }
 
     private void ParseParameter(string value)
@@ -131,7 +130,7 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
         // 3 values
         // <datafield> to <parameter name>
 
-        Parser.Tokeniser stack = new Parser.Tokeniser(value);
+        var stack = new Parser.Tokeniser(value);
 
         // 3 tokens
         if (!stack.VerifyCount(3))
@@ -154,7 +153,6 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     }
     #endregion Parsing
 
-    #region ISectionBlock
     public void ProcessBlockLine(string line)
     {  
         var pair = Tools.StringTools.SplitOnEquals(line);
@@ -168,7 +166,6 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
         if (datafield != null && !string.IsNullOrWhiteSpace(columnName))
             _columns.Add(new Data.DatabaseColumn(datafield, columnName));
     }
-    #endregion ISectionBlock
 
     private void ColumnMapping()
     {
@@ -179,10 +176,10 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
 
             foreach (DataRow row in schema.Rows)
             {
-                string name = row[0].ToString();
-                int ordinal = (int)row[1];
-                int size = (int)row[2];
-                string type = row[24].ToString();
+                var name = row[0].ToString();
+                var ordinal = (int)row[1];
+                var size = (int)row[2];
+                var type = row[24].ToString();
 
                 // find column
                 var map = _columns.FirstOrDefault(c => string.Compare(c.MappedTo, name, true) == 0);
