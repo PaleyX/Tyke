@@ -17,58 +17,34 @@ internal static class BitmapCompressor
             --i;
         }
 
-        // compress away
+        // Run Length Encoding on 0 and 255 values,
+        // copying other values to the output array as-is.
         i = 0;
         var o = 0;
 
         while (i < usedLength)
         {
-            int sequence;
+            var value = input[i];
 
-            switch (input[i])
+            if (value is not (0 or 0xff))
             {
-                case 0xff:
-                {
-                    sequence = 0;
-
-                    while (i < usedLength && input[i] == 0xff)
-                    {
-                        ++i;
-
-                        if (++sequence == 0xff)
-                            break;
-                    }
-
-                    output[o++] = 0xff;
-                    output[o++] = (byte)sequence;
-                    break;
-                }
-                case 0:
-                {
-                    sequence = 0;
-
-                    while (i < usedLength && input[i] == 0)
-                    {
-                        ++i;
-
-                        if (++sequence == 0xff)
-                            break;
-                    }
-
-                    output[o++] = 0;
-                    output[o++] = (byte)sequence;
-                    break;
-                }
-                default:
-                {
-                    //if (input[i] != 0 && input[i] != 0xff)
-                    //{
-                        output[o++] = input[i++];
-                    //}
-
-                    break;
-                }
+                output[o++] = value;
+                i++;
+                continue;
             }
+
+            var sequence = 0;
+
+            while (i < usedLength && input[i] == value)
+            {
+                i++;
+
+                if (++sequence == 0xff)
+                    break;
+            }
+
+            output[o++] = value;
+            output[o++] = (byte)sequence;
         }
 
         return o;
