@@ -32,6 +32,10 @@ internal class DataBuffer
 
     internal int AreaLength => _areaLength;
 
+    // So £ etc works
+    internal static readonly Encoding AlphaEncoding =
+        Encoding.Latin1;
+
     internal void FillArea(byte value = 32)
     {
         Array.Fill(_buffer, value);
@@ -123,7 +127,7 @@ internal class DataBuffer
             source = source[..field.Length];
         }
 
-        Encoding.ASCII.GetBytes(source, field);
+        AlphaEncoding.GetBytes(source, field);
     }
     
     internal void Insert(ushort value, int offset)
@@ -169,13 +173,13 @@ internal class DataBuffer
 
     internal string GetString(int offset, int length)
     {
-        return Encoding.ASCII.GetString(_buffer, offset, length).TrimEnd();
+        return AlphaEncoding.GetString(_buffer, offset, length).TrimEnd();
     }
 
     // only used in tests - doesn't trim the end of the string
     internal string GetStringExact(int offset, int length)
     {
-        return Encoding.ASCII.GetString(_buffer, offset, length);
+        return AlphaEncoding.GetString(_buffer, offset, length);
     }
 
     internal void Write(Stream stream)

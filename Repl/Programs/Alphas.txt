@@ -8,6 +8,8 @@ datafields
 	w-i  = * /   4 / b / / 0
 end
 process
+	display "A £"
+	display "B £"
 	w-a1 = "Hello"
 	w-a2 = "Goodbye"
 	loop
@@ -16,5 +18,6 @@ process
 		inc w-i
 		until w-i = 10000000
 	endloop
-	w-a1 = w-a1+w-a2
+	w-a1 = "£"
+	display w-a1
 end
