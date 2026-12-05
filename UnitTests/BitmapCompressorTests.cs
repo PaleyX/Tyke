@@ -203,13 +203,13 @@ public sealed class BitmapCompressorTests
     public void Compress_DoesNotModifyOutputBeyondReturnedLength()
     {
         byte[] input = [1, 2, 3];
-        byte[] output = Enumerable.Repeat((byte)99, 20).ToArray();
+        var output = Enumerable.Repeat((byte)99, 20).ToArray();
 
-        int length = BitmapCompressor.Compress(input, input.Length, output);
+        var length = BitmapCompressor.Compress(input, input.Length, output);
 
         Assert.Equal([1, 2, 3], output[..length]);
 
-        for (int i = length; i < output.Length; i++)
+        for (var i = length; i < output.Length; i++)
         {
             Assert.Equal(99, output[i]);
         }
@@ -218,10 +218,10 @@ public sealed class BitmapCompressorTests
     [Fact]
     public void Compress_255RunOfLength255_CompressesToSingleRun()
     {
-        byte[] input = Enumerable.Repeat((byte)255, 255).ToArray();
-        byte[] output = new byte[20];
+        var input = Enumerable.Repeat((byte)255, 255).ToArray();
+        var output = new byte[20];
 
-        int length = BitmapCompressor.Compress(input, input.Length, output);
+        var length = BitmapCompressor.Compress(input, input.Length, output);
 
         Assert.Equal(
             [255, 255],
