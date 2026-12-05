@@ -252,7 +252,7 @@ process
         read reader
         until eof
 
-        put lk-filter
+        ^put lk-filter
 
         put lk-gender
         put lk-town

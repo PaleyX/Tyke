@@ -162,7 +162,10 @@ internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
         // add to translation vector
         _transWriter.Write(_permUrn);
 
-        if (_tempUrn % 10000 == 0)
+        //TODO: is 10,000 appropriate?
+        //      I tried it with 1 million and the 
+        //      output was the same - needs more testing
+        if (_tempUrn % 10_000 == 0)
         {
             ProcessOrphans();
         }
