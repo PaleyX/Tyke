@@ -13,6 +13,14 @@ internal class DataBuffer
     private readonly int _areaLength;
     private readonly byte[] _buffer;
 
+    static DataBuffer()
+    {
+        Encoding.RegisterProvider(
+            CodePagesEncodingProvider.Instance);
+
+        AlphaEncoding = Encoding.GetEncoding(1252);
+    }
+
     internal DataBuffer(int length)
     {
         Debug.Assert(length > 0);
@@ -32,9 +40,8 @@ internal class DataBuffer
 
     internal int AreaLength => _areaLength;
 
-    // So £ etc works
-    internal static readonly Encoding AlphaEncoding =
-        Encoding.Latin1;
+    // So £ and € etc. works
+    private static readonly Encoding AlphaEncoding;
 
     internal void FillArea(byte value = 32)
     {
