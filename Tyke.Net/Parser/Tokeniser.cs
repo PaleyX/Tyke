@@ -121,7 +121,7 @@ internal class Tokeniser
     private string GetToken()
     {
         // eat whitespace
-        while(_line.Eol() == false && char.IsWhiteSpace(_line.Peek()))
+        while(!_line.Eol() && char.IsWhiteSpace(_line.Peek()))
             _line.Pop();
 
         if (_line.Eol())

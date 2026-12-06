@@ -8,10 +8,18 @@ using System.Text;
 
 namespace Tyke.Net.Data;
 
-internal class DataBuffer
+internal sealed class DataBuffer
 {
     private readonly int _areaLength;
     private readonly byte[] _buffer;
+
+    static DataBuffer()
+    {
+        Encoding.RegisterProvider(
+            CodePagesEncodingProvider.Instance);
+
+        AlphaEncoding = Encoding.GetEncoding(1252);
+    }
 
     internal DataBuffer(int length)
     {
@@ -32,6 +40,9 @@ internal class DataBuffer
 
     internal int AreaLength => _areaLength;
 
+    // So £ and € etc. works
+    private static readonly Encoding AlphaEncoding;
+
     internal void FillArea(byte value = 32)
     {
         Array.Fill(_buffer, value);
@@ -48,58 +59,6 @@ internal class DataBuffer
             destination[copyLength..].Fill((byte)' ');
         }
     }
-
-    //internal void Insert(
-    //    DataBuffer source,
-    //    int sourceOffset,
-    //    int sourceLength,
-    //    int destinationOffset,
-    //    int destinationLength)
-    //{
-    //    Debug.Assert(sourceOffset >= 0);
-    //    Debug.Assert(destinationOffset >= 0);
-    //    Debug.Assert(sourceLength >= 0);
-    //    Debug.Assert(destinationLength >= 0);
-    //    Debug.Assert(sourceOffset + sourceLength <= source._buffer.Length);
-    //    Debug.Assert(destinationOffset + destinationLength <= _buffer.Length);
-
-    //    var copyLength = Math.Min(sourceLength, destinationLength);
-
-    //    Buffer.BlockCopy(
-    //        source._buffer,
-    //        sourceOffset,
-    //        _buffer,
-    //        destinationOffset,
-    //        copyLength);
-
-    //    if (destinationLength > copyLength)
-    //    {
-    //        Array.Fill(
-    //            _buffer,
-    //            (byte)' ',
-    //            destinationOffset + copyLength,
-    //            destinationLength - copyLength);
-    //    }
-    //}
-
-    //internal void Insert(string text, int offset, int length)
-    //{
-    //    // initialise with spaces 
-    //    Array.Fill(_buffer, (byte)32, offset, length);
-
-    //    // get ascii
-    //    var bytes = Encoding.ASCII.GetBytes(text);
-
-    //    // so we don't overwrite field length or area length
-    //    var copyLength = Math.Min(bytes.Length, length);
-    //    if (offset + copyLength > AreaLength)
-    //    {
-    //        copyLength = AreaLength - offset + 1;
-    //    }
-
-    //    // copy the string to buffer
-    //    Buffer.BlockCopy(bytes, 0, _buffer, offset, copyLength);
-    //}
 
     internal void Insert(string text, int offset, int length)
     {
@@ -123,7 +82,7 @@ internal class DataBuffer
             source = source[..field.Length];
         }
 
-        Encoding.ASCII.GetBytes(source, field);
+        AlphaEncoding.GetBytes(source, field);
     }
     
     internal void Insert(ushort value, int offset)
@@ -145,9 +104,6 @@ internal class DataBuffer
 
     internal void Insert(uint value, int offset)
     {
-        //var bytes = BitConverter.GetBytes(value);
-        //Buffer.BlockCopy(bytes, 0, _buffer, offset, 4);
-
         BinaryPrimitives.WriteUInt32LittleEndian(
             _buffer.AsSpan(offset),
             value);
@@ -155,32 +111,28 @@ internal class DataBuffer
 
     internal ushort GetBinaryU2(int offset)
     {
-        //return BitConverter.ToUInt16(_buffer, offset);
-
         return BinaryPrimitives.ReadUInt16LittleEndian(_buffer.AsSpan(offset));
     }
 
     internal uint GetBinaryU4(int offset)
     {
-        //return BitConverter.ToUInt32(_buffer, offset);
-
         return BinaryPrimitives.ReadUInt32LittleEndian(_buffer.AsSpan(offset));
     }
 
     internal string GetString(int offset, int length)
     {
-        return Encoding.ASCII.GetString(_buffer, offset, length).TrimEnd();
+        return AlphaEncoding.GetString(_buffer, offset, length).TrimEnd();
     }
 
     // only used in tests - doesn't trim the end of the string
     internal string GetStringExact(int offset, int length)
     {
-        return Encoding.ASCII.GetString(_buffer, offset, length);
+        return AlphaEncoding.GetString(_buffer, offset, length);
     }
 
     internal void Write(Stream stream)
     {
-        stream.Write(_buffer, 0, _buffer.Length); 
+        stream.Write(_buffer); 
     }
 
     internal void Write(StreamWriter stream)
@@ -217,18 +169,29 @@ internal class DataBuffer
 
     internal int CompareWithBuffer(byte[] sourceBuffer, int sourceOffset, int offset, int length)
     {
-        for(var i = sourceOffset; i < length; ++i)
-        {
-            if (sourceBuffer[i] < _buffer[offset])
-                return -1;
+        //BUG: offset is not being incremented in the loop below,
+        //     so it will always compare to the same byte in the destination
+        //     buffer. This is commented out and replaced with a more
+        //     efficient implementation using Span<T>.
+        //     -- after more testing the Span<T> implementation is correct
+        //     and the commented out code is not needed.
+        //for(var i = sourceOffset; i < length; ++i)
+        //{
+        //    if (sourceBuffer[i] < _buffer[offset])
+        //        return -1;
 
-            if (sourceBuffer[i] > _buffer[offset])
-                return 1;
+        //    if (sourceBuffer[i] > _buffer[offset])
+        //        return 1;
 
-            ++offset;
-        }
+        //    ++offset;
+        //}
 
-        return 0;
+        //return 0;
+
+        var source = sourceBuffer.AsSpan(sourceOffset, length);
+        var destination = _buffer.AsSpan(offset, length);
+
+        return source.SequenceCompareTo(destination);
     }
 
     internal void Increment<T>(int offset) where T : unmanaged, IUnsignedNumber<T>

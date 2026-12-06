@@ -18,7 +18,7 @@ while (true)
         {
             Tyke.Net.Tyke.Context = new();
 
-            Tyke.Net.Tyke.Run(path);
+            Tyke.Net.Tyke.Run([path]);
         }
         catch (Exception e)
         {

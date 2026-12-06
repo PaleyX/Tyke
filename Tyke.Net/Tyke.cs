@@ -10,8 +10,16 @@ internal static class Tyke
     internal static Context Context = new();
     private static Process.Process _process;
 
-    internal static int Run(string pathname)
+    internal static int Run(string[] args)
     {
+        Context.CommandLine = CommandLine.Parse(args);
+
+        if (Context.CommandLine.ProgramName is null)
+        {
+            Console.WriteLine("No control file specified");
+            return -1;
+        }
+
         _process = null;
 
         var result = 0;
@@ -19,7 +27,7 @@ internal static class Tyke
         // open control file
         try
         {
-            Parser.TykeFile.Open(pathname);
+            Parser.TykeFile.Open(Context.CommandLine.ProgramName);
 
             for (; ; )
             {

@@ -22,6 +22,7 @@ end
 sqlreader
    name = reader
    database = sql
+   timeout = 3600
    ^ Sql Server
    ^ query = "SELECT * FROM [Customers].[dbo].[Customers]"
    ^ query = "SELECT * FROM [Customers].[dbo].[Customers] ORDER BY Postcode, HouseholdId, CustomerId"
@@ -75,6 +76,16 @@ listknife database
    bitmap version        = "1"
    database version      = "1"
    listknife description = "Customer Database"
+end
+
+listknife filter
+    name = lk-filter
+    description = "One per household"
+    database = lkdatabase
+    begin
+        d-postcode
+        d-household-id
+    end
 end
 
 listknife attribute
@@ -241,6 +252,8 @@ process
     loop
         read reader
         until eof
+
+        put lk-filter
 
         put lk-gender
         put lk-town

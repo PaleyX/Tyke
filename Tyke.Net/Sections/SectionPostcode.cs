@@ -9,6 +9,8 @@ internal class SectionPostcode : SectionBase, IActionDo
 {
     private DatafieldAlpha _postcode;
     private DatafieldAlpha _output;
+    private int _do;
+    private int _nonEmpty;
 
     internal SectionPostcode()
     {
@@ -23,12 +25,30 @@ internal class SectionPostcode : SectionBase, IActionDo
 
     internal override void ReportStatistics()
     {
-        //TODO
+        var stats = new Statistics("Postcode", this);
+
+        stats.Add("Do", _do);
+        stats.Add("Non-Empty", _nonEmpty);
+
+        stats.Report();
     }
 
     public void Do()
     {
-        Tools.Postcodes.ToSortablePostcode(_postcode.AsReadOnlySpan(), _output.AsSpan());
+        ++_do;
+
+        var postcode = _postcode.AsReadOnlySpan();
+        var output = _output.AsSpan();
+
+        if (postcode.IsSpaces())
+        {
+            output.Fill((byte)' ');
+            return;
+        }
+
+        ++_nonEmpty;
+
+        Tools.Postcodes.ToSortablePostcode(postcode, output);
     }
 
     private void ParsePostcodeField(string value)

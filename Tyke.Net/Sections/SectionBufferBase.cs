@@ -6,7 +6,7 @@ internal abstract class SectionBufferBase : SectionBase
 
     protected void ParseLength(string value)
     {
-        int length = Tools.StringTools.GetPositiveNumber(value);
+        var length = Tools.StringTools.GetPositiveNumber(value);
         if (length > 0)
         {
             Buffer = new Data.DataBuffer(length);

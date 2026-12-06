@@ -61,9 +61,23 @@ internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
         );
     }
 
+    internal int ValuesInAttribute(int attributeId)
+    {
+        var count = _tokens.Count(pair => pair.Key.AttributeId == attributeId);
+        return count;
+    }
+
     internal override void ReportStatistics()
     {
-        //TODO: Statistics
+        var stats = new Statistics("listknife database", this);
+
+        stats.Add("Max Perm Urn", _maxPermUrn);
+        stats.Add("Max Temp Urn", _tempUrn);
+        stats.Add("Filters", _filters.Count);
+        stats.Add("Attributes", _attributes.Count);
+        stats.Add("Values", _tokens.Count);
+
+        stats.Report();
     }
 
     internal int RegisterAttribute(SectionLkAttribute attribute)
@@ -162,10 +176,17 @@ internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
         // add to translation vector
         _transWriter.Write(_permUrn);
 
-        if (_tempUrn % 10000 == 0)
+        //TODO: is 10,000 appropriate?
+        //      I tried it with 1 million and the 
+        //      output was the same - needs more testing
+        if (_tempUrn % 10_000 == 0)
+        {
             ProcessOrphans();
+        }
     }
 
+    // this looks like it could eat up a lot of time, but I have measured it
+    // and the time is negligible compared to the rest of the processing
     private void ProcessOrphans()
     {
         // make sure everything is written out
@@ -332,42 +353,57 @@ internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
             {
                 foreach (var attribute in attributes)
                 {
+                    //TODO: very clumsy - repeat code and only one filter allowed                 
+
                     var valueCount = attribute.Count();
                     var attributeId = attribute.Key;
 
-                    if (attributeId == UniverseAttrId)
+                    switch (attributeId)
                     {
-                        Debug.Assert(valueCount == 1);
-                        Debug.Assert(attribute.First().Key.Value == "Universe");
+                        case UniverseAttrId:
+                        {
+                            Debug.Assert(valueCount == 1);
+                            Debug.Assert(attribute.First().Key.Value == "Universe");
 
-                        var token = attribute.First().Value;
+                            var token = attribute.First().Value;
 
-                        attributeElement!.Add(GetAttributeElement(attributeId, "Universe", null, "A", false));
-                        valuesElement!.Add(GetValueElement(token, attributeId, "Everybody", "Everybody"));
+                            attributeElement!.Add(GetAttributeElement(attributeId, "Universe", null, "A", false));
+                            valuesElement!.Add(GetValueElement(token, attributeId, "Everybody", "Everybody"));
 
-                        token.AppendData(reader, _dataWriter);
+                            token.AppendData(reader, _dataWriter);
 
-                        continue;
-                    }
+                            break;
+                        }
+                        case FilterAttrId:
+                        {
+                            Debug.Assert(valueCount == 1);
 
-                    var attr = _attributes[attributeId];
+                            attributeElement!.Add(GetAttributeElement(attributeId, "Filter", null, "A", true));
+                        
+                            foreach (var (key, token) in attribute.OrderBy(x => x.Key.Value, StringComparer.Ordinal))
+                            {
+                                token.AppendData(reader, _dataWriter);
+                                valuesElement!.Add(GetValueElement(token, attributeId, key.Value, key.Value));
+                            }
 
-                    if (attributeId == FilterAttrId)
-                    {
-                        attributeElement!.Add(GetAttributeElement(attributeId, "Filter", null, "A", true));
-                    }
-                    else
-                    {
-                        Console.WriteLine($"{attr.Description} - {valueCount:N0} values");
-                        attributeElement!.Add(GetAttributeElement(attributeId, attr.Description, attr.Group, attr.TypeCode, false));
-                    }
+                            break;
+                        }
+                        default:
+                        {
+                            var attr = _attributes[attributeId];
 
-                    foreach (var (key, token) in attribute.OrderBy(x => x.Key.Value, StringComparer.Ordinal))
-                    {
-                        // must come before xml add so that the offset is correct
-                        token.AppendData(reader, _dataWriter);
+                            Console.WriteLine($"{attr.Description} - {valueCount:N0} values");
+                            attributeElement!.Add(GetAttributeElement(attributeId, attr.Description, attr.Group, attr.TypeCode, false));
 
-                        valuesElement!.Add(GetValueElement(token, attributeId, key.Value, attr.GetValueDescription(key.Value)));
+                            foreach (var (key, token) in attribute.OrderBy(x => x.Key.Value, StringComparer.Ordinal))
+                            {
+                                // must come before xml add so that the offset is correct
+                                token.AppendData(reader, _dataWriter);
+                                valuesElement!.Add(GetValueElement(token, attributeId, key.Value, attr.GetValueDescription(key.Value)));
+                            }
+
+                            break;
+                        }
                     }
                 }
             }

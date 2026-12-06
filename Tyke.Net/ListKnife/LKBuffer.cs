@@ -32,7 +32,7 @@ internal class LkBuffer
 
     internal static bool IsValidBitmapBufferLength(int length, bool reportError = true) 
     {
-        bool result = length is >= 100 and <= 10000;
+        var result = length is >= 100 and <= 10000;
 
         if (!result && reportError)
             Errors.Error.ReportError("Invalid bitmap length, must be between 100 and 10,000");

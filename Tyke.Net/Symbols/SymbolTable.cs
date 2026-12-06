@@ -57,9 +57,9 @@ internal static class SymbolTable
         foreach (var c in name)
         {
             if (char.IsLetter(c) || char.IsDigit(c) || c == '_' || c == '-')
-                continue; // great
+                continue; 
 
-            Errors.Error.ReportError("Invalid character in symbol name: " + c);
+            Errors.Error.ReportError($"Invalid character in symbol name: '{c}'");
             return;
         }
 

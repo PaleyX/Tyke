@@ -15,8 +15,8 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCo
     private byte[] _buffer;
     private int _filterId = int.MinValue;
 
-    private uint _put;
-    private uint _added;
+    private int _put;
+    private int _added;
 
     internal SectionLkFilter()
     {
@@ -45,8 +45,8 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCo
         }
 
         // compare with fields
-        int offset = 0;
-        int result = 0;
+        var offset = 0;
+        var result = 0;
         foreach (var datafield in _fields)
         {
             result = datafield.CompareWithBuffer(_buffer, offset);
@@ -68,6 +68,7 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCo
     {
         var stats = new Statistics("listknife filter", this);
 
+        stats.Add("Description", _description);
         stats.Add("Put", _put);
         stats.Add("Added", _added);
 
@@ -99,7 +100,6 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCo
         }
     }
 
-    #region Parsing
     private void ParseDescription(string value)
     {
         _description = Tools.StringTools.GetQuotedString(value);
@@ -119,17 +119,15 @@ internal class SectionLkFilter : SectionBase, ISectionBlock, IActionPut, IPostCo
     {
 
         // one datafield
-        Parser.Tokeniser stack = new Parser.Tokeniser(line);
+        var stack = new Parser.Tokeniser(line);
 
         // just one
         if (!stack.VerifyCount(1))
             return;
 
         // must be a datafield
-        Data.DatafieldBase datafield = Symbols.SymbolTable.GetSymbol<Data.DatafieldBase>(stack.Pop());
+        var datafield = Symbols.SymbolTable.GetSymbol<Data.DatafieldBase>(stack.Pop());
         if (datafield != null)
             _fields.Add(datafield);
     }
-    #endregion Parsing
-
 }

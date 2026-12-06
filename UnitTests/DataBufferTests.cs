@@ -120,6 +120,32 @@ public class DataBufferTests
         Assert.Equal("ABCDEABC   ", buffer.GetStringExact(0, 11));
     }
 
+    [Fact]
+    public void InsertAndRead_PoundSign()
+    {
+        var buffer = new DataBuffer(20);
+
+        buffer.Insert("£100", 0, 20);
+
+        Assert.Equal("£100", buffer.GetString(0, 20));
+    }
+
+    [Theory]
+    [InlineData("£")]
+    [InlineData("€")]
+    [InlineData("é")]
+    [InlineData("ö")]
+    [InlineData("ü")]
+    [InlineData("ñ")]
+    public void InsertAndRead_ExtendedCharacters(string value)
+    {
+        var buffer = new DataBuffer(20);
+
+        buffer.Insert(value, 0, 20);
+
+        Assert.Equal(value, buffer.GetString(0, 20));
+    }
+
     private static DataBuffer CreateBuffer(string text, int size = 50)
     {
         var buffer = new DataBuffer(size);

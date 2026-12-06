@@ -71,34 +71,115 @@ internal class LkToken
             writer.Write(uncompressedLength);
             writer.Flush();
 
+            // new
+            var buffer = ArrayPool<byte>.Shared.Rent(length);
+
+            try
+            {
+                var bytesRead = reader.Read(buffer, 0, length);
+
+                if (bytesRead != length)
+                    throw new ApplicationException("Bad read appending data");
+
+                writer.Write(buffer, 0, length);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buffer);
+            }
+            // end new
+
             // Buffer
-            var buffer = reader.ReadBytes(length);
-            if (buffer.Length != length)
-                throw new ApplicationException("Bad read appending data");
-            writer.Write(buffer);
+            // old
+            //var buffer = reader.ReadBytes(length);
+            //if (buffer.Length != length)
+            //    throw new ApplicationException("Bad read appending data");
+            //writer.Write(buffer);
+            // end old
         }
+    }
+
+    //private void DumpBuffer()
+    //{
+    //    // move to end of temp file, get the offset and store it
+    //    long offset = _database.TempWriter.Seek(0, SeekOrigin.End);
+    //    _offsets.Add(offset);
+
+    //    int writeLength = 0;
+
+    //    // compression
+    //    //byte[] tempBuffer = new byte[_database.BitmapLength * Tmpbufscale];
+    //    var tempBuffer = ArrayPool<byte>.Shared.Rent(_database.BitmapLength * Tmpbufscale);
+
+    //    try
+    //    {
+    //        int compressionLength = CompressIt(_buffer.Buffer, tempBuffer);
+
+    //        // how did it compress? Which are we using
+    //        byte[] buffer;
+    //        if (compressionLength <= _database.BitmapLength - 50)
+    //        {
+    //            writeLength = compressionLength;
+    //            buffer = tempBuffer;
+    //        }
+    //        else
+    //        {
+    //            writeLength = _database.BitmapLength;
+    //            buffer = _buffer.Buffer;
+    //        }
+
+    //        // bitmap header
+    //        _database.TempWriter.Write((int)1);
+    //        _database.TempWriter.Write((int)writeLength);
+    //        _database.TempWriter.Write((int)_buffer.StartUrn);
+    //        _database.TempWriter.Write((int)_buffer.EndUrn);
+    //        _database.TempWriter.Write((int)_database.BitmapLength);
+
+    //        _database.TempWriter.Write(buffer, 0, writeLength);
+    //    }
+    //    finally
+    //    {
+    //        ArrayPool<byte>.Shared.Return(tempBuffer);
+    //    }
+    //}
+
+    internal void ForceDump()
+    {
+        if (_buffer != null)
+            DumpBuffer();
+    }
+
+    internal bool IsOrphaned(int tempUrn)
+    {
+        return _buffer != null && _buffer.Overflow(tempUrn);
+    }
+
+    internal void RemoveOrphan()
+    {
+        ForceDump();
+        _buffer = null;
     }
 
     private void DumpBuffer()
     {
-        ++_bufferTally;
-
-        // move to end of temp file, get the offset and store it
         long offset = _database.TempWriter.Seek(0, SeekOrigin.End);
         _offsets.Add(offset);
 
         int writeLength = 0;
-        byte[] buffer;
 
-        // compression
-        //byte[] tempBuffer = new byte[_database.BitmapLength * Tmpbufscale];
-        var tempBuffer = ArrayPool<byte>.Shared.Rent(_database.BitmapLength * Tmpbufscale);
+        var tempBuffer =
+            ArrayPool<byte>.Shared.Rent(_database.BitmapLength * Tmpbufscale);
 
         try
         {
-            int compressionLength = CompressIt(_buffer.Buffer, tempBuffer);
+            int compressionLength =
+                BitmapCompressor.Compress(
+                    _buffer.Buffer,
+                    _database.BitmapLength,
+                    tempBuffer);
 
-            // how did it compress? Which are we using
+            byte[] buffer;
+
             if (compressionLength <= _database.BitmapLength - 50)
             {
                 writeLength = compressionLength;
@@ -110,12 +191,11 @@ internal class LkToken
                 buffer = _buffer.Buffer;
             }
 
-            // bitmap header
-            _database.TempWriter.Write((int)1);
-            _database.TempWriter.Write((int)writeLength);
-            _database.TempWriter.Write((int)_buffer.StartUrn);
-            _database.TempWriter.Write((int)_buffer.EndUrn);
-            _database.TempWriter.Write((int)_database.BitmapLength);
+            _database.TempWriter.Write(1);
+            _database.TempWriter.Write(writeLength);
+            _database.TempWriter.Write(_buffer.StartUrn);
+            _database.TempWriter.Write(_buffer.EndUrn);
+            _database.TempWriter.Write(_database.BitmapLength);
 
             _database.TempWriter.Write(buffer, 0, writeLength);
         }
@@ -125,80 +205,60 @@ internal class LkToken
         }
     }
 
-    internal void ForceDump()
-    {
-        if (_buffer != null)
-            DumpBuffer();
-    }
+    //private int CompressIt(byte[] pin, byte[] pout)
+    //{
+    //    var sequence = 0;
 
-    internal bool IsOrphaned(int tempUrn)
-    {
-        if (_buffer == null)
-            return false;
+    //    // get used length
+    //    int i = pin.Length - 1;
+    //    int usedLength = _database.BitmapLength;
 
-        return _buffer.Overflow(tempUrn);
-    }
+    //    while (i >= 0)
+    //    {
+    //        if (pin[i] != 0)
+    //            break;
 
-    internal void RemoveOrphan()
-    {
-        ForceDump();
-        _buffer = null;
-    }
+    //        --usedLength;
+    //        --i;
+    //    }
 
-    private int CompressIt(byte[] pin, byte[] pout)
-    {
-        var sequence = 0;
+    //    // Compress away
+    //    i = 0;
+    //    int o = 0;
+    //    while(i < usedLength)
+    //    {
+    //        if (i < usedLength && pin[i] == 255)
+    //        {
+    //            sequence = 0;
+    //            while (i < usedLength && pin[i] == 255)
+    //            {
+    //                ++i;
+    //                if (++sequence == 255)
+    //                    break;
+    //            }
+    //            pout[o++] = 255;
+    //            pout[o++] = Convert.ToByte(sequence);
+    //        }
 
-        // get used length
-        int i = pin.Length - 1;
-        int usedLength = _database.BitmapLength;
+    //        if (i < usedLength && pin[i] == 0)
+    //        {
+    //            sequence = 0;
+    //            while (i < usedLength && pin[i] == 0)
+    //            {
+    //                ++i;
+    //                if (++sequence == 255)
+    //                    break;
+    //            }
+    //            pout[o++] = 0;
+    //            pout[o++] = Convert.ToByte(sequence);
+    //        }
 
-        while (i >= 0)
-        {
-            if (pin[i] != 0)
-                break;
+    //        if (i < usedLength && pin[i] != 0 && pin[i] != 255)
+    //        {
+    //            pout[o++] = pin[i++];
+    //        }
+    //    }
 
-            --usedLength;
-            --i;
-        }
-
-        // Compress away
-        i = 0;
-        int o = 0;
-        while(i < usedLength)
-        {
-            if (i < usedLength && pin[i] == 255)
-            {
-                sequence = 0;
-                while (i < usedLength && pin[i] == 255)
-                {
-                    ++i;
-                    if (++sequence == 255)
-                        break;
-                }
-                pout[o++] = 255;
-                pout[o++] = Convert.ToByte(sequence);
-            }
-
-            if (i < usedLength && pin[i] == 0)
-            {
-                sequence = 0;
-                while (i < usedLength && pin[i] == 0)
-                {
-                    ++i;
-                    if (++sequence == 255)
-                        break;
-                }
-                pout[o++] = 0;
-                pout[o++] = Convert.ToByte(sequence);
-            }
-
-            if (i < usedLength && pin[i] != 0 && pin[i] != 255)
-            {
-                pout[o++] = pin[i++];
-            }
-        }
-
-        return o;
-    }
+    //    return o;
+    //}
 }

@@ -81,10 +81,16 @@ internal class SectionLkAttribute: SectionBase, IActionPut, IPostCompile
 
     internal override void ReportStatistics()
     {
-        //TODO: Statistics
+        var stats = new Statistics("listknife attribute", this);
+
+        stats.Add("Put", _put);
+        stats.Add("Non-Empty", _nonEmpty);
+        stats.Add("Attribute Id", _attributeId);
+        stats.Add("Values", _database?.ValuesInAttribute(_attributeId));
+
+        stats.Report();
     }
 
-    #region Parsing
     private void ParseValues(string value)
     {
         _values = Symbols.SymbolTable.GetSymbol<SectionLkValuesBase>(value);
@@ -115,5 +121,4 @@ internal class SectionLkAttribute: SectionBase, IActionPut, IPostCompile
         _group = Tools.StringTools.GetQuotedString(value);
         Tools.StringTools.ValidateNonEmpty(_group);
     }
-    #endregion Parsing
 }
