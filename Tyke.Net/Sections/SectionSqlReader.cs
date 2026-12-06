@@ -17,6 +17,7 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     private readonly List<Data.DatabaseColumn> _columns = [];
     private readonly List<Tuple<Data.DatafieldBase, string>> _parameters = [];
 
+    private int _timeout = 360;
     private int _open;
     private int _read;
     private int _close;
@@ -32,22 +33,21 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
             new SectionLine("name", ParseName),
             new SectionLine("database", ParseDatabase),
             new SectionLine("query", ParseQuery),
+            new SectionLine("timeout", ParseTimeout, required: false),
             new SectionLine("parameter", ParseParameter, false, false)
         );
     }
     public void Open()
     {
         if (_reader != null)
-            throw new TykeRunTimeException(
-                "Attempt to open already open SqlReader",
-                Name);
+            throw new TykeRunTimeException("Attempt to open already open SqlReader", Name);
 
         try
         {
             _command = _database.GetConnection().CreateCommand();
 
             _command.CommandText = _query.ToString();
-            _command.CommandTimeout = 3600;
+            _command.CommandTimeout = _timeout;
 
             if (_parameters.Count > 0)
                 AddParameters();
@@ -86,7 +86,7 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
         }
         catch (Exception e)
         {
-            throw new TykeRunTimeException("Error reading SqlReader: " + e.Message, Name);
+            throw new TykeRunTimeException($"Error reading SqlReader: {e.Message}", Name);
         }
     }
 
@@ -95,9 +95,7 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     public void Close()
     {
         if (_reader == null)
-            throw new TykeRunTimeException(
-                "Attempt to close unopen SqlReader",
-                Name);
+            throw new TykeRunTimeException("Attempt to close unopen SqlReader", Name);
 
         try
         {
@@ -111,9 +109,7 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
         }
         catch (Exception e)
         {
-            throw new TykeRunTimeException(
-                "Cannot close SqlReader: " + e.Message,
-                Name);
+            throw new TykeRunTimeException($"Cannot close SqlReader: {e.Message}", Name);
         }
 
         ++_close;
@@ -130,7 +126,6 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
         stats.Report();
     }
         
-    #region Parsing
     private void ParseDatabase(string value)
     {
         _database = Symbols.SymbolTable.GetSymbol<SectionSqlDatabase>(value);
@@ -140,6 +135,15 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
     {
         _query = new Data.OperandAlpha();
         _query.SetFromToken(value);
+    }
+
+    private void ParseTimeout(string value)
+    {
+        if (!int.TryParse(value, out _timeout))
+            Errors.Error.ReportError("Invalid timeout value");
+
+        if(_timeout is < 10 or > 3600)
+            Errors.Error.ReportError("Timeout value must be between 10 and 3600");
     }
 
     private void ParseParameter(string value)
@@ -168,7 +172,6 @@ internal class SectionSqlReader : SectionBase, ISectionBlock, IActionOpen, IActi
         _parameters.Add(new Tuple<Data.DatafieldBase, string>(datafield, parameter));
 
     }
-    #endregion Parsing
 
     public void ProcessBlockLine(string line)
     {  

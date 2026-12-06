@@ -395,21 +395,23 @@ public sealed class BitmapCompressorTests
     }
 
     [Fact]
-    public void Compress_NeverThrows()
+    public void Compress_RandomInput_ReturnsValidLength()
     {
-        Random random = new(12345);
+        var random = new Random(12345);
 
-        for (int test = 0; test < 10000; test++)
+        for (var test = 0; test < 10_000; test++)
         {
-            byte[] input = new byte[random.Next(0, 2048)];
+            var input = new byte[random.Next(0, 2048)];
             random.NextBytes(input);
 
-            byte[] output = new byte[input.Length * 2 + 10];
+            var output = new byte[input.Length * 2 + 10];
 
-            BitmapCompressor.Compress(
+            var length = BitmapCompressor.Compress(
                 input,
                 input.Length,
                 output);
+
+            Assert.InRange(length, 0, output.Length);
         }
     }
 }

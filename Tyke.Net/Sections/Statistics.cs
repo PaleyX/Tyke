@@ -19,7 +19,7 @@ internal class Statistics
 
     internal void Add(string text, object value)
     {
-        _values.Add((text + ":", value));
+        _values.Add((text + ":", value ?? string.Empty));
     }
 
     internal void Report()

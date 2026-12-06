@@ -61,9 +61,23 @@ internal class SectionLkDatabase : SectionBase, IPreProcess, IPostProcess
         );
     }
 
+    internal int ValuesInAttribute(int attributeId)
+    {
+        var count = _tokens.Count(pair => pair.Key.AttributeId == attributeId);
+        return count;
+    }
+
     internal override void ReportStatistics()
     {
-        //TODO: Statistics
+        var stats = new Statistics("listknife database", this);
+
+        stats.Add("Max Perm Urn", _maxPermUrn);
+        stats.Add("Max Temp Urn", _tempUrn);
+        stats.Add("Filters", _filters.Count);
+        stats.Add("Attributes", _attributes.Count);
+        stats.Add("Values", _tokens.Count);
+
+        stats.Report();
     }
 
     internal int RegisterAttribute(SectionLkAttribute attribute)

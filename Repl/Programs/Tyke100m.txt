@@ -22,6 +22,7 @@ end
 sqlreader
    name = reader
    database = sql
+   timeout = 3600
    ^ Sql Server
    ^ query = "SELECT * FROM [Customers].[dbo].[Customers]"
    ^ query = "SELECT * FROM [Customers].[dbo].[Customers] ORDER BY Postcode, HouseholdId, CustomerId"
@@ -252,7 +253,7 @@ process
         read reader
         until eof
 
-        ^put lk-filter
+        put lk-filter
 
         put lk-gender
         put lk-town
